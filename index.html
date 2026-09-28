@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Waibel Blätterkatalog Bergbahnen 2026</title>
+<style>
+  :root {
+    --brand: #6b2a7d;        /* Waibel-Violett, bei Bedarf anpassen */
+    --header-h: 64px;
+    --footer-h: 56px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body {
+    display: flex; flex-direction: column;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #e9e6ea; color: #222;
+    overscroll-behavior: none;
+  }
+  header {
+    flex: 0 0 var(--header-h);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; background: #fff;
+    border-bottom: 3px solid var(--brand);
+  }
+  header img { height: 40px; width: auto; display: block; }
+  header .title { font-size: 14px; color: var(--brand); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  main { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
+  #stage { position: absolute; inset: 12px; }
+  #holder, #book { position: absolute; inset: 0; }
+  footer {
+    flex: 0 0 var(--footer-h);
+    display: flex; align-items: center; justify-content: center; gap: 20px;
+    background: #fff; border-top: 1px solid #d8d3da;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  footer button {
+    width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+    background: var(--brand); color: #fff; display: grid; place-items: center;
+    transition: opacity .2s, transform .1s;
+  }
+  footer button:active { transform: scale(.94); }
+  footer button:disabled { opacity: .3; cursor: default; }
+  footer button:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+  footer svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  #pos { min-width: 110px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .stf__parent { margin: 0 auto; }
+  .page { background: #fff; }
+  .page.blank { background: transparent; }
+  .page img { width: 100%; height: 100%; display: block; -webkit-user-drag: none; user-select: none; }
+  #zoomBtn { margin-left: 8px; background: #fff; color: var(--brand); border: 2px solid var(--brand); }
+  #pdfLink { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 14px; margin-left: 8px; border-radius: 22px; border: 2px solid var(--brand); color: var(--brand); background: #fff; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  #pdfLink:hover { background: #f4eef6; }
+  #pdfLink:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+  #pdfLink svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  #zoom { position: fixed; inset: 0; z-index: 10; background: #2b2530; display: flex; flex-direction: column; }
+  #zoom[hidden] { display: none; }
+  #zoomScroll { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; cursor: grab; touch-action: pan-x pan-y pinch-zoom; overscroll-behavior: contain; }
+  #zoomScroll.drag { cursor: grabbing; user-select: none; }
+  #zoomInner { display: flex; margin: auto; flex: none; box-shadow: 0 4px 24px rgba(0,0,0,.5); }
+  #zoomInner img { display: block; background: #fff; user-select: none; -webkit-user-drag: none; }
+  #zoomBar { flex: 0 0 var(--footer-h); display: flex; align-items: center; justify-content: center; gap: 14px; background: #fff; padding-bottom: env(safe-area-inset-bottom); }
+  #zoomBar button { width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; background: var(--brand); color: #fff; display: grid; place-items: center; }
+  #zoomBar button:disabled { opacity: .3; cursor: default; }
+  #zoomBar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  #zoomLevel { min-width: 56px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; color: #777; pointer-events: none; }
+  @media (max-width: 600px) {
+    :root { --header-h: 52px; --footer-h: 60px; }
+    footer { gap: 10px; }
+    #zoomBtn, #pdfLink { margin-left: 0; }
+    #pdfLink { width: 44px; padding: 0; }
+    #pdfLink span { display: none; }
+    #pos { min-width: 92px; }
+    header { padding: 0 14px; }
+    header img { height: 32px; }
+    header .title { display: none; }
+    #stage { inset: 6px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <a href="https://www.waibel.at" aria-label="Waibel workwear"><img src="assets/logo.png" alt="Waibel workwear"></a>
+    <span class="title">Bergbahnen 2026</span>
+  </header>
+
+  <main>
+    <div id="stage"></div>
+    <div id="loading">Katalog wird geladen …</div>
+  </main>
+
+  <footer>
+    <button id="prev" aria-label="Vorherige Seite"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="pos" aria-live="polite"></span>
+    <button id="next" aria-label="Nächste Seite"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="zoomBtn" aria-label="Seite vergrößern" title="Seite vergrößern (Z)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M11 8v6M8 11h6"/></svg></button>
+    <a id="pdfLink" href="katalog.pdf" download="Waibel-Katalog-Bergbahnen-2026.pdf" aria-label="Katalog als PDF herunterladen" title="Katalog als PDF herunterladen"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>PDF</span></a>
+  </footer>
+
+  <div id="zoom" hidden role="dialog" aria-label="Vergrößerte Ansicht">
+    <div id="zoomScroll"><div id="zoomInner"></div></div>
+    <div id="zoomBar">
+      <button id="zOut" aria-label="Verkleinern"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <span id="zoomLevel"></span>
+      <button id="zIn" aria-label="Vergrößern"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="zClose" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+
+  <!-- Text aus dem PDF für Suchmaschinen und Screenreader (wird von build.sh erzeugt) -->
+  <div class="sr-only">
+    <h1>Waibel workwear – Katalog Bergbahnen 2026</h1>
+<!-- SEO-START -->
+<section id="s1"><h2>Seite 1</h2>
+<p>BERGBAHNEN</p>
+<p>2026 WINTER</p>
+<p>So vielfältig wie dein Job.</p>
+</section>
+<section id="s2"><h2>Seite 2–3</h2>
+<p>WINTER</p>
+<p>Schneemacher-Overall € 499,00</p>
+<p>• Speziell für Schneemacher • Beinreißverschluss bis zur Hüfte für leichten Einstieg mit festem Schuhwerk • Weitenregulierung am Rücken • Schneefanggamasche mit Reißversclhuss und Haken zur Fixierung am Schuh</p>
+<p>Ihre Corporate Clothing aus der Waibel-Kollektion – so vielfältig wie Ihr Unternehmen.</p>
+<p>...Z9V8 Schwarz/Grau</p>
+<p>...Z9H2 Schwarz/Gelb</p>
+<p>Gr. 44–64 Art.-Nr. 02200342-...</p>
+<p>Jedes Corporate Clothing-Projekt startet bei Waibel mit einem Modell aus unserer vielfältigen Kollektion. Auf dieser Basis ent-</p>
+<p>wickeln wir Unternehmensbekleidung, die in jedem Detail sitzt – durch gezielte Individualisierung in vier Bereichen:</p>
+<p>Kapuze verstellbar (mit und ohne Helm tragbar)</p>
+<p>Ausstattung</p>
+<p>Kinnschutz mit Microfleece</p>
+<p>Taschen, Verschlüsse und funktionale Details passen wir an Ihre Arbeitsprozesse an. Von zusätzlichen Taschen über Reißverschluss-Varianten bis zu praktischen Befestigungselementen – wir statten Ihre Workwear exakt für Ihren Einsatzzweck aus.</p>
+<p>R</p>
+<p>SSB</p>
+<p>A</p>
+<p>PA</p>
+<p>L</p>
+<p>N</p>
+<p>IV I DU</p>
+<p>EL</p>
+<p>D</p>
+<p>A</p>
+<p>Ihre Corporate Identity in jedem Detail: Wir bieten Stoffe, Reißverschlüsse, Bünde und Nähte passgenau in Ihren Firmenfarben an. So ermöglicht Waibel Workwear volle Identifikation – konsistent von der Grundfarbe bis zum kleinsten Farbakzent.</p>
+<p>Corporate Clothing individuell anpassbar Bei Ausstattung, Farbgebung, Stoffen und Veredelung.</p>
+<p>Ventilationsöffnung mit wasserdichtem Reißverschluss Innenliegende Brusttasche rechts</p>
+<p>Waibel Kollektion Stoffe Materialqualität und Design nach Ihren Anforderungen: Wählen Sie aus verschiedenen Gewebesorten und funktionalen Eigenschaften. Individuelle Stoffprints werden bereits im Fertigungsprozess in den Stoff integriert – für dauerhafte und hochwertige Optik.</p>
+<p>Ärmelmanschette mit Daumenloch</p>
+<p>Weitenverstellbar am Ärmel mit Klettband</p>
+<p>Corduraverstärkung am Gesäß (wasserdicht)</p>
+<p>Stretch</p>
+<p>Meterstabtasche mit Wasserablauf</p>
+<p>Kälteschutz Vorgeformte Kniepartie und wasserdichte Corduraverstärkung</p>
+<p>Veredelung Ihr Logo, Ihre Position, Ihre Wunschoptik: Ob Siebdruck, Stickerei oder Transferdruck – wir platzieren Ihre Markenzeichen dort, wo sie wirken sollen.</p>
+<p>Innenliegender Gummizug zur Weitenregulierung</p>
+<p>Neu</p>
+<p>Wasserdicht</p>
+<p>KUNDEN LO GO</p>
+<p>Doppelläufiger, abgedeckter Reißverschluss mit Klett</p>
+<p>Napoleontasche von außen zugänglich</p>
+<p>Legende IN</p>
+<p>Farbgebung</p>
+<p>Kapuze, Microfleece auf der Innenseite</p>
+<p>Wasserdichter Reißverschluss bis zur Hüfte</p>
+<p>Windabweisend Wasserabweisend Schneefanggamasche mit Reißverschluss und Haken zur Fixierung am Schuh</p>
+<p>Waibel GmbH</p>
+<p>Treietstrasse 11, 6833 Klaus, Österreich</p>
+<p>T +43 (0)5523 62346 -0, F +43 (0)5523 62346 -68 office@waibel.at, waibel.at</p>
+<p>Preise verstehen sich exkl. Mwst. Druckfehler, Preisänderungen und Modellwechsel vorbehalten. Großmengenpreise auf Anfrage.</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · Winter</p>
+<p>3</p>
+</section>
+<section id="s4"><h2>Seite 4–5</h2>
+<p>BODYFORCE Hardshelljacke PSA 2 € 169,40</p>
+<p>• Material: 100% Polyester, 220 g/m² • Kontrast-Elemente: Seiteneinsätze an Vorder- und Rückenteil, Schulter- und Ärmeleinsatz • Reflex-Elemente (Y-Wings): an Ärmel, an vorderer und hinterer Schulter • angenehme Wattierung ca. 180 g/m² • verschweißte Nähte • wasserdicht</p>
+<p>Gr. XS–4XL Art.-Nr. 02200564–...</p>
+<p>...4699 Konrblumenblau/Schwarz</p>
+<p>...4897 dunkelblau-anthrazit</p>
+<p>...9799 anthrazit-schwarz</p>
+<p>...9955 schwarz-mittelrot</p>
+<p>...9997 schwarz-anthrazit</p>
+<p>...99 schwarz</p>
+<p>BODYFORCE Wetterhose PSA 2</p>
+<p>FlexiWork Stretch Winter-Arbeitsjacke</p>
+<p>€ 151,80</p>
+<p>• Material: 100% Polyester, 220 g/m² • Längenverstellbare, elastische Latzträger • Latzträger mit Reiß- und Klettverschluss befestigt, abtrennbar • Durchgängiger seitlicher 2-Wege-Reißverschluss mit zusätzlichem Knopf • angenehme Wattierung ca. 180 gm²</p>
+<p>€ 409,00</p>
+<p>• Obermaterial: 88% Recycelter Polyamid, 12% Elasthan 217 g/m² • Kontrastmaterial: 88% CORDURA® Polyamid, 12% Elasthan, 300 g/m² • 4-Wege-Stretch-Gewebe und Futter für optimale Flexibilität • Wasserdicht mit versiegelten Nähten • REPREVE®-Isolierung und CORDURA®-Verstärkungen für erhöhte Strapazierfähigkeit • Reflektierende Details für erhöhte Sichtbarkeit • Außentaschen: Power Pocket mit PrimaLoft Gold Aerogel für eine längere Akkulaufzeit des Handys bei Kälte, 2 Seitentaschen mit Reißverschluss, 1 Brusttasche mit Reißverschluss • Innentaschen: 2 Stiftfächer, 1 Brusttasche mit Reißverschluss, 2 geräumige Innentaschen</p>
+<p>Gr. XS–4XL Art.-Nr. 02200566</p>
+<p>Gr. XS–3XL Art.-Nr. 02200393–0404</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · Winter</p>
+<p>4</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · Winter</p>
+<p>5</p>
+</section>
+<section id="s6"><h2>Seite 6–7</h2>
+<p>AllroundWork, wasserdichte, wärmeisolierte Arbeitsjacke € 228,00</p>
+<p>• Obermaterial: 100% recyceltes Polyamid, 175 g/m² • Verstärkungen: 100% CORDURA® Polyamid, 190 g/m² • Wärmeisolierung: 90% REPREVE® recyceltes Polyester, 10% recyceltes Polyester, 120 g/m² im Körperbereich und an den Ärmeln • abnehmbare Kapuze • Wasserdicht mit versiegelten Nähten • Power Pocket mit PrimaLoft Gold Aerogel-Isolierung zur Verlängerung der Akkulaufzeit des Mobiltelefons bei Kälte • Reflektor-Details für bessere Sichtbarkeit • vorgeformte Ärmel für Bewegungsfreiheit und mehrere CORDURA-Verstärkungen® für Strapazierfähigkeit • Außentaschen: 2 Hände wärmende Seitentaschen mit Reißverschluss, 1 Brusttasche mit Reißverschluss und Ausweishalter (identisch mit dem in der Power Pocket) • Innentaschen: 1 Stifttasche mit Platz für 2 Stifte, 1 Reißverschlusstasche, 1 seitliche Netztasche, 1 zusätzliches Staufach</p>
+<p>Gr. XS–3XL Art.-Nr. 02200367–0404</p>
+<p>Wasserdichte 2-lagige Hose mit leichter Wattierung aus 37.5</p>
+<p>AllroundWork, 37.5® Isolierende Arbeitshose</p>
+<p>• Hauptmaterial: 100% Polyamid 250 g/m² • Verstärkung: 100% Polyamid CORDURA® 205 g/m² • Isolierung: 50% 37.5® Polyester, 35% Repreve® Polyester, 15% Polyester 60 g/m² • Warme und wasserdichte, wattierte Hose mit versiegelten Nähten für Arbeiten in kalten und nassen Umgebungen bei winterlichen Temperaturen • CORDURA®-Verstärkungen an den Knien • KneeGuard® Pro System zertifiziert nach EN 14404 • Aufgeschweißte reflektierende Streifen in Dunkelgrau für bessere Sichtbarkeit • Werkzeughalter, Beintasche mit Messerhalter, Frontschlaufen zur Aufnahme eines Schlüsselanhängers und klassische Balgentasche mit abnehmbarem Ausweishalter • Grösse XS–XL als Kurz- und Langgröße erhältlich</p>
+<p>• Hauptmaterial: 100% Polyamid 250 g/m² • Verstärkung: 100% Polyamid CORDURA® 205 g/m² • Futter: 100% Polyamid • Isolierung: 50% 37.5® Polyester, 35% Repreve® Polyester, 15% Polyester 60 g/m² • Der Saum mit Klettverschluss für Weitenregulierung der Hosenbeine • Ein sehr praktisches Detail ist die Öse am Hosensaum zum Befestigen der Hose am Schuh um ein Hochrutschen der Hose zu vermeiden • Cordura® verstärkte Kniepolstertaschen für das KneeGuard™ Pro Positionierungssystem für herausragenden Knieschutz, zertifiziert nach EN 14404 • Weiches und flexibles Reflektorband auf den Beinen, heißversiegelt, für zusätzliche Sichtbarkeit und Sicherheit • Praktische Cargotaschen am Bein mit einem separaten SmartphoneFach und Fächern für Stifte, Zollstock, Messer oder andere Werkzeuge • Lange Reißverschlüsse an beiden Seiten machen das An- und Ausziehen einfacher • Grösse XS-XL als Kurz- und Langgröße erhältlich</p>
+<p>€ 218,00</p>
+<p>€ 155,50</p>
+<p>Gr. XS–XXL Art.-Nr. 02200312–0404</p>
+<p>Gr. XS–XXL Art.-Nr 02200366–0404</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · Winter</p>
+<p>6</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · Winter</p>
+<p>7</p>
+</section>
+<section id="s8"><h2>Seite 8–9</h2>
+<p>V I DU</p>
+<p>R</p>
+<p>A</p>
+<p>• Hauptmaterial: 100% Polyester – 210 g/m² • Verstärkungl: 100% Polyamid – 270 g/m² • Futter: 100% Polyester • Isolierung: 100% recyceltes Polyester • Abrieb- und reißfeste CORDURA Besätze an den Schultern und Ellenbögen • PrimaLoft®-Isolierung, welche aus 100% recyceltem Polyester gefertigt ist.</p>
+<p>PA</p>
+<p>SSB</p>
+<p>A</p>
+<p>€ 300,00</p>
+<p>N</p>
+<p>L</p>
+<p>IN</p>
+<p>DI</p>
+<p>EL</p>
+<p>Helly Hansen® Bifrost Winterjacke</p>
+<p>Cross Winterhose € 91,40</p>
+<p>• 280 g/m² Softshell- Ret 2, PU Membrane, 100% PES aus wasserabweisendem und mechanischer Stretch Softshellmaterial • zusätzlich verlängerte Rückenpartie zum Schutz der Nieren • Schenkeltasche • Handytasche in der Schenkeltasche • Meterstabtasche, 2 Gesäßtaschen, 2 Einschubtaschen, • Sicherheitstasche am Oberschenkel mit backside Reißverschluss • mit reflektierendem Passepoil zur besseren Wahrnehmung im Dunkeln</p>
+<p>Gr. XS–4XL Art.-Nr. 02200237</p>
+<p>Gr. 44–62 Art.-Nr. 01000152–...</p>
+<p>Helly Hansen® Bifrost Winterlatzhose € 275,00</p>
+<p>...0107 Schwarz/Grau</p>
+<p>• Aussenmaterial: 100% Polyester – 210 g/m² • Verstärkung: 100% Polyamid – 270 g/m² • spezielles Fach für Ihr Telefon mit Life Pocket™ Isolierung, damit die kalten Temperaturen Ihren Akku nicht entladen. • von innen zugängliche Knietaschen • Vollständig verschweißte Konstruktion • Elastische Hosenträger • Elastische verstellbare Taille mit Verschluss • Einschubtaschen mit YKK® Reißverschlüssen • Oberschenkeltaschen mit Verschluss • Schlaufe für Ausweis oder ID-Karten • Zollstocktasche mit Cordura® Verstärkung • Kniehoher Stiefelreißverschluss mit Windschutz und Verschluss • Cordura® Verstärkung im Knie- und unteren Beinbereich • Vorgeformte Knie für optimale Bewegungsfreiheit, die Position der Kniepolster kann um 5 cm verstellt werden • Stiefelgamaschen mit Gummizug • Optimale Beinverlängerung um 5 cm • Reflektierende Details</p>
+<p>Bund-, Gesäß- und Schrittbereich aus Stretch</p>
+<p>Gr. XS–4XL Art.-Nr. 02200238</p>
+<p>Sicherheitstasche</p>
+<p>Saum 5 cm Verlängerbar</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · Winter</p>
+<p>8</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · Winter</p>
+<p>9</p>
+</section>
+<section id="s10"><h2>Seite 10–11</h2>
+<p>Individuell konfigurierbar – in vielen Farbkombinationen erhältlich. Mindestbestellmenge: 20 Stück</p>
+<p>Safety Winterjacke</p>
+<p>Elbrus Steppweste</p>
+<p>€ 206,00</p>
+<p>€ 231,00</p>
+<p>• Obermaterial 100% Polyester (recycelt), 190 g/m² Ripstop-Gewebe mit mechanischem Stretch • Futter 100% Polyester • MPMVP WP ≥ 20000 Pa / Ret ≤ 15 m² Pa/W • atmungsaktiv, wasser- und winddicht mit geklebten Nähten • verdeckter 2-Wege-Reißverschluss und Klettverschluss vorne • Außentasche mit Reißverschluss • abnehmbare, verstellbare Kapuze • Windschutz an den Ärmeln und am Saum unten • D-Ring an der rechten Tasche • muss mit geeigneten Hosen oder Latzhosen mit derselben oder höheren Isolationsklassifizierung getragen werden, um den Kälteschutz zu erreichen • EN 20471 Klasse 3</p>
+<p>...10 Hi-vis Orange</p>
+<p>• Obermaterial 100% Polyester • Microvaltherm-Fütterung für angenehme Wärme • Seitenkeil und Kragen aus Toraydelfy Softshell • Verstärkung an den Schultern</p>
+<p>Gr. 46–60 Art.-Nr. 02200413</p>
+<p>Art.-Nr. 02200414</p>
+<p>Gr. XS–6XL Übergrössenzuschlag ab Gr. 60 oder 3XL € 4,80</p>
+<p>Spring Steppjacke mit Kapuze</p>
+<p>Art.-Nr. 02000858–...</p>
+<p>€ 265,10</p>
+<p>• Obermaterial 100% Polyester • Microvaltherm-Fütterung für angenehme Wärme • praktische Taschen • praktische Kapuze ...101 Hi-vis Orange/ Grün</p>
+<p>...10165 Hi-vis Orange/ Ink</p>
+<p>...1079 Hi-vis Orange/ Anthrazit Grau</p>
+<p>...38165 Hi-vis Gelb/ Blue Ink</p>
+<p>...3820 Hi-vis Gelb/ Schwarz</p>
+<p>...381 Hi-vis Gelb/ Grün</p>
+<p>...4720 Hi-vis Rot/ Schwarz</p>
+<p>Gr. 46–60 Art.-Nr. 02200245</p>
+<p>Art.-Nr. 02200246</p>
+<p>Mika Winter Softshelljacke € 160,10</p>
+<p>• Obermaterial: 100% Polyester 135 g/m² • Wassersäule 10.000 mm • Fütterung Warme Wattierung aus 100% Polyester • Teilrückenfutter aus Microfleece • Der ergonomische Schnitt der Jacke orientiert sich an der Anatomie des Körpers. So sind die Ärmel leicht vorgeformt und folgen der natürlichen Körperhaltung. • Die Ärmel sind leicht verlängert, so dass die Handgelenke auch bei ausgestreckten Armen bedeckt sind. • Der Rücken ist ebenfalls leicht verlängert und deckt auch bei gebeugter oder kniender Haltung den Rückbereich sauber ab, was insbesondere an kälteren Tagen sehr angenehm ist.</p>
+<p>Cortina 2.0 Shelljacke € 520,80</p>
+<p>• 3 Lagen Dermizax-Membrane EV Außenmaterial • Wasserdicht durch getapte Nähte • Praktische Taschen wie Ärmeltasche linker Oberarm • Regulierbare Taille • Einstellbare Kapuze • Abnehmbarer Schnee/Windfang</p>
+<p>Gr. XS–5XL</p>
+<p>Gr. 46–60</p>
+<p>Art.-Nr. 02200561</p>
+<p>Art.-Nr. 02200249</p>
+<p>...20 schwarz</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · Winter</p>
+<p>10</p>
+<p>waibel.at</p>
+<p>Art.-Nr. 02200250</p>
+<p>Bergbahnen 2026 · Winter</p>
+<p>11</p>
+</section>
+<section id="s12"><h2>Seite 12–13</h2>
+<p>Strickmütze</p>
+<p>Cortina 4.0 Shelljacke</p>
+<p>€ 4,60</p>
+<p>€ 530,00</p>
+<p>...001 White</p>
+<p>• 3 Lagen Dermizax-Membrane EV Außenmaterial • Wasserdicht durch getapte Nähte • Praktische Taschen wie Ärmeltasche linker Oberarm • zusätzliche Taschen • Regulierbare Taille • Einstellbare Kapuze • Abnehmbarer Schnee/Windfang</p>
+<p>...047 Off White</p>
+<p>...039 LIght grey</p>
+<p>...073 Dark Navy</p>
+<p>• 70g, 100% Polyacryl • Mit variablem Umschlag, doppelt gestrickt</p>
+<p>Art.-Nr. 09000039–...</p>
+<p>...550 Olive</p>
+<p>...050 Royal</p>
+<p>...003 Navy</p>
+<p>...002 Schwarz</p>
+<p>Gr. 46–60 Art.-Nr. 02200569</p>
+<p>Art.-Nr. 02200570</p>
+<p>Strickmütze mit Perlmuster-Effekt € 17,50</p>
+<p>• 100% Polyacryl; Schicke weiche Strickmütze mit winddichtem Futter, die dich vor Wind und Kälte schützt. • mit Perlstrickmuster • umgeschlagenem Rand • winddichtes Innenfutter schützt vor Wind und Kälte</p>
+<p>5 Terre Winterhose € 510,00</p>
+<p>• 3 Lagen Dermizax-Membrane EV Außenmaterial • Wasserdicht durch getapte Nähte • Herausnehmbare 3/4 Thermohose • Regulierbare Taille</p>
+<p>Art.-Nr. 02001353-20</p>
+<p>Beanie- und Halswärmer-Set</p>
+<p>Gr. 46–60 Art.-Nr. 02200243</p>
+<p>€ 20,50</p>
+<p>Art.-Nr. 02200244</p>
+<p>• 100% Polyester • weiche, dehnbare Qualität mit Fleece an der Innenseite das Fleecematerial schützt vor Reibung auf der Haut</p>
+<p>Art.-Nr. 02001352-20</p>
+<p>Mönch Midlayer € 243,00</p>
+<p>• 2 Lagen Midlayer 100% Polyester</p>
+<p>Jerseymütze</p>
+<p>Gr. 46–60</p>
+<p>• 95% Baumwolle / 5% Elasthan; • mit winddichtem Futter, die dich vor Wind und Kälte schützt. • kann einfach und bequem unter dem Arbeitshelm getragen werden • Flatlock-Nähte für mehr Komfort</p>
+<p>Art.-Nr. 02200247</p>
+<p>€ 13,50</p>
+<p>Art.-Nr. 02200148</p>
+<p>Art.-Nr. 02001392-20</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · Winter</p>
+<p>12</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · Winter</p>
+<p>13</p>
+</section>
+<section id="s14"><h2>Seite 14–15</h2>
+<p>Weather Flex Dry Handschuhe € 31,10</p>
+<p>• 100% Polyester • Wasserabweisend • dünne Isolierung für hervorragende Fingerfertigkeit bei leichteren Arbeiten in nassen und kühlen Umgebungen. • 2-lagiges wasserdichtes Gewebe mit weichem Fleece auf der Innenseite • Silikondruck an Handfläche und Fingern für perfekten Halt • Verstärkung am Daumen und strategisch platzierte Naht am Zeigefinger für Komfort und Fingerfertigkeit • Einseitig längere Manschette zum einfachen Anziehen und mit Knopfloch zur Befestigung von Haken oder Karabiner Gr. 8–11 Art.-Nr. 022000568</p>
+<p>Funktionsunterhemd</p>
+<p>Funktionsunterhose</p>
+<p>• 100% Polyester, 175 g/m²</p>
+<p>• 100% Polyester, 175 g/m²</p>
+<p>€ 20,50</p>
+<p>€ 20,50</p>
+<p>Winterstiefel Bifrost MXR WTR TALL BOA S7S</p>
+<p>Gr. XS–4XL</p>
+<p>Gr. XS–4XL</p>
+<p>Art.-Nr. 02000131–20</p>
+<p>Art.-Nr. 02000132–20</p>
+<p>€ 300,00</p>
+<p>• Mit Dri-Blaze-Futter® in Kombination mit der wasserdichten Helly Tech-Membran® bleiben die Füße warm und trocken, • Reflektierende Designdetails • Solarcore® SC_Foam, basierend auf der von der NASA entwickelten Aerogel-Technologie, bietet überragende Wärme ohne aufzutragen. • Primaloft Gold Isolierung • BOA® Fit System • ESD-Normen BS EN IEC 61340-4-3:2018 zertifiziert</p>
+<p>Gr. 35–48 Art.-Nr. 04400065</p>
+<p>Snowline Spikes XT Wollunterhemd € 70,50</p>
+<p>• 52% Merino Wolle / 48% Polyester (recycelt), 200 g/m²</p>
+<p>€ 75,00</p>
+<p>Wollunterhose</p>
+<p>• Maximaler Grip für anspruchsvollste Einsätze • Für Einsätze, die noch mehr Grip erfordern mit zusätzlichen 6 Zacken an der Schuhspitze • Achtung: snowline Spikes sind kein Ersatz für Steigeisen! • Kette + Spikes aus gehärtetem Edelstahl, rostfrei • Gewicht ca. 350 g/Paar (Gr. M) inkl. Packtasche</p>
+<p>€ 70,50</p>
+<p>• 52% Merino Wolle / 48% Polyester (recycelt), 200 g/m² • hat den Vorteil, dass sie temperaturausgleichend wirkt</p>
+<p>Gr. XS–6XL Art.-Nr. 02001342-20</p>
+<p>Gr. 35–48 Gr. XS–6XL</p>
+<p>Art.-Nr. 04000468</p>
+<p>Art.-Nr. 02001341-20</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · Winter</p>
+<p>14</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · Winter</p>
+<p>15</p>
+</section>
+<section id="s16"><h2>Seite 16</h2>
+<p>BERGBAHNEN</p>
+<p>2026 4 SEASONS</p>
+<p>So vielfältig wie dein Job.</p>
+</section>
+<section id="s17"><h2>Seite 17–18</h2>
+<p>V I DU</p>
+<p>R</p>
+<p>PA</p>
+<p>SSB</p>
+<p>A</p>
+<p>A</p>
+<p>N</p>
+<p>L</p>
+<p>IN</p>
+<p>DI</p>
+<p>EL</p>
+<p>4 SEASONS</p>
+<p>Generation Fleecejacke € 81,90</p>
+<p>• Antipill Fleece 100% Polyester 264 g/m² • Softshell: 280 g/m² Softshell- Ret 2, mit wasserabweisender PU Membrane am Schulterbereich • hochschließender Reißverschluss • Kragen, Ärmelabschluss mit Kippgummi • verlängertes Rückenteil, zwei Seiteneinschubtaschen mit Reißverschluss, Brusttasche rechts mit Reißverschluss, zwei Innentaschen, anthrazitfarbene reflektierende Streifen</p>
+<p>Ihre Corporate Clothing aus der Waibel-Kollektion – so vielfältig wie Ihr Unternehmen. Jedes Corporate Clothing-Projekt startet bei Waibel mit einem Modell aus unserer vielfältigen Kollektion. Auf dieser Basis ent-</p>
+<p>Gr. XS–3XL</p>
+<p>wickeln wir Unternehmensbekleidung, die in jedem Detail sitzt –</p>
+<p>Art.-Nr. 01000159–...</p>
+<p>durch gezielte Individualisierung in vier Bereichen:</p>
+<p>...0701 Grau/Schwarz</p>
+<p>Ausstattung Taschen, Verschlüsse und funktionale Details passen wir an Ihre Arbeitsprozesse an. Von zusätzlichen Taschen über Reißverschluss-Varianten bis zu praktischen Befestigungselementen – wir statten Ihre Workwear exakt für Ihren Einsatzzweck aus. ...1401 Hellgrau/Schwarz</p>
+<p>Bei Ausstattung, Farbgebung, Stoffen und Veredelung. IN</p>
+<p>Neu Stretch Kälteschutz</p>
+<p>PA</p>
+<p>L</p>
+<p>A</p>
+<p>Materialqualität und Design nach Ihren Anforderungen: Wählen Sie aus verschiedenen Gewebesorten und funktionalen Eigenschaften. Individuelle Stoffprints werden bereits im Fertigungsprozess in den Stoff integriert – für dauerhafte und hochwertige Optik.</p>
+<p>N</p>
+<p>Generation Fleecegilet</p>
+<p>V I DU</p>
+<p>EL</p>
+<p>DI</p>
+<p>R</p>
+<p>R</p>
+<p>SSB</p>
+<p>A</p>
+<p>PA</p>
+<p>L</p>
+<p>N</p>
+<p>Waibel Kollektion Stoffe</p>
+<p>...2001 Tiefblau/Schwarz</p>
+<p>Corporate Clothing individuell anpassbar</p>
+<p>SSB</p>
+<p>A</p>
+<p>V I DU</p>
+<p>EL</p>
+<p>DI</p>
+<p>A</p>
+<p>Ihre Corporate Identity in jedem Detail: Wir bieten Stoffe, Reißverschlüsse, Bünde und Nähte passgenau in Ihren Firmenfarben an. So ermöglicht Waibel Workwear volle Identifikation – konsistent von der Grundfarbe bis zum kleinsten Farbakzent.</p>
+<p>...0301 Blau/Schwarz</p>
+<p>Legende IN</p>
+<p>Farbgebung</p>
+<p>...1901 Steingrau/Schwarz</p>
+<p>€ 76,00</p>
+<p>• Fleece: 100% Polyester 264 g/m² • Softshell: 280 g/m² Softshell- Ret 2, PU Membrane, 100% PES; Antipill-Fleece kombiniert mit wasserabweisendem Softshellmaterial im Schulterbereich • hochschließender Kragen, Reißverschluss • Armloch mit Kippgummi • verlängertes Rückenteil, zwei Seiteneinschubtaschen mit Reißverschluss, Brusttasche rechts mit Reißverschluss, zwei Innentaschen, anthrazitfarbene reflektierende Elemente zur besseren Wahrnehmung im Dunkeln</p>
+<p>Wasserdicht Veredelung KUNDEN LO GO</p>
+<p>Ihr Logo, Ihre Position, Ihre Wunschoptik: Ob Siebdruck, Stickerei oder Transferdruck – wir platzieren Ihre Markenzeichen dort, wo sie wirken sollen.</p>
+<p>Gr. XS–3XL</p>
+<p>Windabweisend</p>
+<p>Art.-Nr. 01000169–0701</p>
+<p>Wasserabweisend</p>
+<p>Waibel GmbH</p>
+<p>Treietstrasse 11, 6833 Klaus, Österreich</p>
+<p>T +43 (0)5523 62346 -0, F +43 (0)5523 62346 -68 office@waibel.at, waibel.at</p>
+<p>Preise verstehen sich exkl. Mwst. Druckfehler, Preisänderungen und Modellwechsel vorbehalten. Großmengenpreise auf Anfrage.</p>
+<p>waibel.com</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>18</p>
+</section>
+<section id="s19"><h2>Seite 19–20</h2>
+<p>IN R</p>
+<p>A</p>
+<p>R</p>
+<p>PA</p>
+<p>SSB</p>
+<p>A</p>
+<p>IN</p>
+<p>N</p>
+<p>L</p>
+<p>SSB</p>
+<p>Generation Softshelljacke</p>
+<p>A</p>
+<p>L</p>
+<p>PA</p>
+<p>EL</p>
+<p>A</p>
+<p>N</p>
+<p>V I DU</p>
+<p>EL</p>
+<p>DI</p>
+<p>V I DU DI</p>
+<p>Mega Softshell-Gilet € 88,90</p>
+<p>€ 96,80</p>
+<p>• Wind- und wasserabweisendes atmungsaktives Softshellmaterial 100% Polyester 260 g/m² • Kinnschutz, Reißverschluss-Brusttasche links, Innentasche, zwei Reißverschluss- Seiteneinschubtaschen • dezenter Reflexpassepoil für Ihre Sicherheit</p>
+<p>• Softshell: 275 g/m², Recycled Polyester 47%, Polyester 48% PU 5%; wind- und wasserabweisend • Brusttasche mit Reißverschluß rechts, Innentasche, zwei Seiteneinschubtaschen mit Reißverschluß, hohe Atmungsaktivität und moderne Passform • dezenter Reflexpassepoil in Dunkelgrau für Ihre Sicherheit</p>
+<p>Gr. XS–3XL Gr. XS–3XL Art.-Nr. 01000170–...</p>
+<p>Art.-Nr. 01000135–01</p>
+<p>Art.-Nr. 01000176–...</p>
+<p>nur in ...0701 Grau/Schwarz</p>
+<p>...0701 Grau/Schwarz</p>
+<p>V I DU</p>
+<p>...0301 Blau/Schwarz</p>
+<p>...1401 Hellgrau/Schwarz</p>
+<p>...1901 Steingrau/Schwarz</p>
+<p>R</p>
+<p>PA</p>
+<p>SSB</p>
+<p>A</p>
+<p>A</p>
+<p>N</p>
+<p>L</p>
+<p>IN</p>
+<p>EL</p>
+<p>DI</p>
+<p>Mega Softshelljacke € 102,90</p>
+<p>• Wind- und wasserabweisendes atmungsaktives Softshellmaterial 100% Polyester 260 g/m² • Kinnschutz, Reißverschluss-Brusttasche links, Innentasche, zwei Reißverschluss- Seiteneinschubtaschen • dezenter Reflexpassepoil für Ihre Sicherheit</p>
+<p>...2001 Tiefblau/Schwarz</p>
+<p>Gr. XS–3XL Art.-Nr. 01000122–01</p>
+<p>R</p>
+<p>PA</p>
+<p>SSB</p>
+<p>A</p>
+<p>A</p>
+<p>N</p>
+<p>L</p>
+<p>IN</p>
+<p>V I DU</p>
+<p>EL</p>
+<p>DI</p>
+<p>Generation Arbeitsjacke € 83,00</p>
+<p>• 240 g/m² Köper 48% Polyester, 48% Baumwolle und 4% Elastolefin; • Hochschließender Reißverschluss mit Kinnschutz • Ärmelabschluss mit Manschette und Druckknöpfen zum Schließen • verlängerter Rückenteil, zwei Seitenschubtaschen mit Reißverschluss, Brusttasche rechts mit Reißverschluss, zwei Innentaschen • anthrazitfarbene reflektierende Streifen.</p>
+<p>Gr. XS–3XL Art.-Nr. 01000158–0701</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>19</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>20</p>
+</section>
+<section id="s21"><h2>Seite 21–22</h2>
+<p>V I DU</p>
+<p>R</p>
+<p>PA</p>
+<p>SSB</p>
+<p>A</p>
+<p>A</p>
+<p>N</p>
+<p>L</p>
+<p>IN</p>
+<p>EL</p>
+<p>DI</p>
+<p>Strickfleecejacke Polaris</p>
+<p>Entire Steppjacke</p>
+<p>• Strickfleece 100% Polyester, 300 g/m² • Außenseite glatt und Innenseite mit wärmendem Fleece und atmungsaktiv • Brusttasche rechts und 2 Einschubtaschen mit Reißverschluss verschließbar. Innenliegende Handytasche • Dezent eingearbeitetes Reflexpassepoil</p>
+<p>• Obermaterial 100% Polyester (recycelt), 70 g/m² • leicht gesteppte Jacke kombiniert mit Softshell • Ärmel und oberes Rückenteil aus dehnbarem Softshell-Stoff für komfortable Bewegungsfreiheit • weicher und windgeschützter Innenkragen • Brusttasche mit Reißverschluss, zwei Seitentaschen mit Reißverschluss • Ärmel mit elastischem Windbreaker schützen vor Wind und Kälte • Reflexdruck am Kragen und an den Ärmeln für erhöhte Sichtbarkeit</p>
+<p>€ 84,00</p>
+<p>€ 95,50</p>
+<p>Gr. XS–4XL Art.-Nr. 01000173–0701</p>
+<p>Gr. XS–6XL Art.-Nr.02001363–... …50270 Deep Blue/ Dark Sea</p>
+<p>Grau/Schwarz</p>
+<p>V I DU</p>
+<p>R</p>
+<p>PA</p>
+<p>SSB</p>
+<p>A</p>
+<p>A</p>
+<p>N</p>
+<p>L</p>
+<p>IN</p>
+<p>EL</p>
+<p>DI</p>
+<p>Windstopperjacke Bora</p>
+<p>…2079 Schwarz/ Anthrazit</p>
+<p>€ 114,50</p>
+<p>…30179 Weiß/ Anthrazit</p>
+<p>…5320 Forest Green/ Schwarz</p>
+<p>• Fleecejacke 100% Polyester 380 g/m² • winddichte Membrane • Kinnschutz, Reißverschluss-Brusttasche links, Innentasche, zwei Reißverschluss-Seiteneinschubtaschen • dezentes Reflexpassepoil für Ihre Sicherheit</p>
+<p>…7920 Anthrazit/ Schwarz</p>
+<p>...7921 Anthrazit Grau/ Flame</p>
+<p>...20 Schwarz</p>
+<p>Entire Midlayer-Cardigan € 67,00</p>
+<p>• Obermaterial 95% Polyester (recycelt) / 5% Elasthan, 295 g/m² • Leichtes und dehnbares Material für optimale Bewegungsfreiheit • gebürstete Innenseite für zusätzlichen Komfort • elastisches Band am Kragen, Handgelenken und am Saum für einen engen Abschluss • Brusttasche mit Reißverschluss zur sicheren Aufbewahrung • zwei Seitentaschen mit Reißverschluss für zusätzlichen Stauraum • reflektierender Aufdruck für erhöhte Sichtbarkeit</p>
+<p>Gr. XS–4XL Art.-Nr. 01000124–...</p>
+<p>...1618 Graumeliert/Blau</p>
+<p>Gr. XS–6XL Art.-Nr. 02001377–...</p>
+<p>…50270 Deep Blue/ Dark Sea ...1618 Graumeliert/Gelb</p>
+<p>...1607 Graumeliert/Grau</p>
+<p>...1604 Graumeliert/Rot</p>
+<p>…2079 Schwarz/ Anthrazit</p>
+<p>waibel.at</p>
+<p>Art.-Nr. 02001409–...</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>21</p>
+<p>waibel.at</p>
+<p>…30179 Weiß/ Anthrazit</p>
+<p>...…5320 Forest Green/ Schwarz</p>
+<p>…7920 Anthrazit/ Schwarz</p>
+<p>...7921 Anthracite Grey / Flame</p>
+<p>...20 Schwarz</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>22</p>
+</section>
+<section id="s23"><h2>Seite 23–24</h2>
+<p>Fleecejacke Christoph</p>
+<p>Kuno Fleecejacke</p>
+<p>• Obermaterial Strickfleece 100% Polyester 280 g/m² • Innen: Weiches Fleece mit sehr gutem Wärmerückhalt • Verlängerter Rücken • Die elastischen Einsätze an den Seiten und Ärmeln sorgen für volle Bewegungsfreiheit</p>
+<p>• Obermaterial Powerstretch-Fleece: 94% recyceltes Polyester, 6% Elasthan 250 g/m² • Innen wärmt das weich aufgeraute Fleece • Gewebegewicht 250 g/m² • Elastische Ärmelbündchen und Saum passen sich dem Körper an • Verlängerter Rücken</p>
+<p>€ 63,40</p>
+<p>€ 65,90</p>
+<p>Gr. XS–5XL Gr. XS–5XL</p>
+<p>Art.-Nr. 02200128–...</p>
+<p>Art.-Nr. 02200253–...</p>
+<p>...04 grau-schwarz</p>
+<p>...05 anthrazit-schwarz</p>
+<p>...08 beige-schwarz</p>
+<p>...11 royalblau-schwarz</p>
+<p>...06 schwarz</p>
+<p>waibel.at</p>
+<p>...11 grau</p>
+<p>...09 oliv-schwarz</p>
+<p>...01 marina-schwarz</p>
+<p>...10 grün-schwarz</p>
+<p>...02 rot-schwarz</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>23</p>
+<p>...10 weiß</p>
+<p>...12 anthrazit</p>
+<p>...13 beige</p>
+<p>...33 rot</p>
+<p>...36 royalblau</p>
+<p>...20 schwarz</p>
+<p>waibel.at</p>
+<p>...15 oliv</p>
+<p>...16 marine</p>
+<p>...25 grün</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>24</p>
+</section>
+<section id="s25"><h2>Seite 25–26</h2>
+<p>Flex PRO Bundhose</p>
+<p>R</p>
+<p>€ 77,80</p>
+<p>PA</p>
+<p>€ 109,90</p>
+<p>SSB</p>
+<p>A</p>
+<p>IN A</p>
+<p>N</p>
+<p>L</p>
+<p>Arbeitsweste Justus</p>
+<p>V I DU</p>
+<p>EL</p>
+<p>DI</p>
+<p>• Obermaterial 100% Polyester, 320 g/m² • Der Rücken ist leicht verlängert</p>
+<p>• 65% Polyester, 35% Baumwolle, Gewicht: 270 g/m²; • Bund und Gesäß aus atmungsaktivem und windabweisendem Stretch Material • zusätzlicher Zwickel für noch besseren Tragekomfort • Schenkeltasche • Handytasche in der Schenkeltasche, verstärkte Meterstabtasche mit Spachtelfach und Stiftfächer • Links versteckte Meterstabtasche für Linkshänder • 2 Gesäßtaschen mit selbstschließender Patte • wasserabweisende Cordura-Knietaschen, Cordura-Verstärkung im Fußbereich • Sicherheitstasche, reflektierende Details • die Schrittlänge lässt sich problemlos durch Auftrennen einer Naht um 6 cm verlängern</p>
+<p>Gr. XS–5XL Art.-Nr. 02200254–...</p>
+<p>Gr. 38–64</p>
+<p>...0301 Blau/Schwarz</p>
+<p>...1401 Hellgrau/Schwarz</p>
+<p>... 1901 Steingrau/Schwarz</p>
+<p>...1120 grau-schwarz</p>
+<p>...1220 anthrazit-schwarz</p>
+<p>...1320 beige-schwarz</p>
+<p>...1520 oliv-schwarz</p>
+<p>...1620 marine-schwarz</p>
+<p>...3620 royalblau-schwarz</p>
+<p>...2520 grün-schwarz</p>
+<p>...0601 Grün/Schwarz</p>
+<p>Flex PRO Bermuda € 86,90</p>
+<p>Gr. 38–64 Art.-Nr. 01000142–...</p>
+<p>...2020 schwarz-schwarz</p>
+<p>...0701 Grau/Schwarz</p>
+<p>waibel.at</p>
+<p>SSB</p>
+<p>...2001 Tiefblau/Schwarz</p>
+<p>• 65% Polyester, 35% Baumwolle, Gewicht: 270 g/m²; • Bund und Gesäß aus atmungsaktivem und windabweisendem Stretch Material • zusätzlicher Zwickel für noch besseren Tragekomfort • Schenkeltasche • Handytasche in der Schenkeltasche, verstärkte Meterstabtasche mit Spachtelfach und Stiftfächer • Links versteckte Meterstabtasche für Linkshänder • 2 Gesäßtaschen mit selbstschließender Patte • Sicherheitstasche, reflektierende Details</p>
+<p>...0301 Blau/Schwarz</p>
+<p>...3320 rot-schwarz</p>
+<p>PA</p>
+<p>R</p>
+<p>A</p>
+<p>N</p>
+<p>L</p>
+<p>IN</p>
+<p>V I DU</p>
+<p>EL</p>
+<p>DI</p>
+<p>A</p>
+<p>...0701 Grau/Schwarz</p>
+<p>...1012 weiß-anthrazit</p>
+<p>Art.-Nr. 01000141–...</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>25</p>
+<p>waibel.at</p>
+<p>...0142 Hellgrau/Schwarz</p>
+<p>...1901 Steingrau/Schwarz</p>
+<p>...2001 Tiefblau/Schwarz</p>
+<p>...0601 Grün/Schwarz</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>26</p>
+</section>
+<section id="s27"><h2>Seite 27–28</h2>
+<p>€ 111,00</p>
+<p>R</p>
+<p>SSB</p>
+<p>A</p>
+<p>IN</p>
+<p>PA</p>
+<p>L</p>
+<p>A</p>
+<p>N</p>
+<p>X-treme Arbeitshose mit 4-Wege-Stretch</p>
+<p>V I DU</p>
+<p>EL</p>
+<p>DI</p>
+<p>Evo Flex Bundhose</p>
+<p>• 73% Polyamid / 17% Baumwolle / 10% Elasthan, 220 g/m²; moderne Passform • Stoff mit bequemen 4-Wege Stretch • Baumwolle auf der Innenseite für maximalen Komfort • ergonomisch geformte Knie • das Gewebe hat feuchtigkeitsabsorbierende Eigenschaften und trocknet schnell • Schenkeltasche mit Reißverschluss • Kniekissen zweifach verstellbar • D-Ring vorne für die Befestigung von z. B. Ausweisen • Knöpfe zur einfachen Befestigung von Holstertaschen (9360-307) • die Knieverstärkung besteht aus hoch strapazierfähigem Teramid-Kevlar-Material • dank extra breitem Hosenaufschlag lässt sich die Schrittlänge problemlos um 6 cm (4 cm bei kurzer Schrittlänge) erweitern • Zertifiziert für die Verwendung mit Shockproof Kniepolstern (9081-995) gemäß EN14404</p>
+<p>€ 89,00</p>
+<p>• Rip-Stop 90% Polyester 10% Elasthan 200 g/m²; • komplette Hose aus leichtem 4-Wege Stretch • Schenkeltasche, Handytasche in der Schenkeltasche • Meterstabtasche mit Stift- und Spachtelfach • 2 Gesäßtaschen mit selbstschließender Patte • reflektierende Details • die Schrittlänge lässt sich problemlos durch Auftrennen einer Naht um 6 cm verlängern</p>
+<p>Gr. 38–66 ...0701 Grau/Schwarz</p>
+<p>...01 Schwarz</p>
+<p>Art.-Nr. 02000742–...</p>
+<p>Evo Flex Bermuda</p>
+<p>R</p>
+<p>SSB</p>
+<p>A</p>
+<p>IN</p>
+<p>PA</p>
+<p>L</p>
+<p>A</p>
+<p>N</p>
+<p>Gr. 42–66</p>
+<p>...165 Blue Ink</p>
+<p>V I DU</p>
+<p>EL</p>
+<p>DI</p>
+<p>Art.-Nr. 01000178–...</p>
+<p>€ 69,00</p>
+<p>• Rip-Stop 90% Polyester 10% Elasthan 200g /m²; • komplette Hose aus leichtem 4-Wege Stretch • Schenkeltasche, Handytasche in der Schenkeltasche • Meterstabtasche mit Stift- und Spachtelfach • 2 Gesäßtaschen mit selbstschließender Patte • reflektierende Details</p>
+<p>...167 Mokkabraun</p>
+<p>...20 Schwarz</p>
+<p>...01 Schwarz</p>
+<p>...53 Forest Green</p>
+<p>...79 Anthrazit Grau</p>
+<p>X-treme Arbeitsshorts mit 4-Wege-Stretch</p>
+<p>Gr. 38–66 ...0701 Grau/Schwarz</p>
+<p>...41 Toffee Brown</p>
+<p>€ 80,50</p>
+<p>Art.-Nr. 01000179–...</p>
+<p>• 73% Polyamid / 17% Baumwolle / 10% Elasthan, 220 g/m²; moderne Passform • Stoff mit bequemen 4-Wege Stretch • Baumwolle auf der Innenseite für maximalen Komfort • das Gewebe hat feuchtigkeitsabsorbierende Eigenschaften und trocknet schnell • Schenkeltasche mit Reißverschluss • D-Ring vorne für die Befestigung von z. B. Ausweisen • Knöpfe zur einfachen Befestigung von Holstertaschen (9360-307)</p>
+<p>...165 Blue Ink</p>
+<p>Gr. 42–66 Art.-Nr. 02000786–...</p>
+<p>...167 Mokkabraun</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>27</p>
+<p>waibel.at</p>
+<p>...20 Schwarz</p>
+<p>...41 Toffee Brown</p>
+<p>...53 Forest Green</p>
+<p>...79 Anthrazit Grau</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>28</p>
+</section>
+<section id="s29"><h2>Seite 29–30</h2>
+<p>AllroundWork, Stretchhose</p>
+<p>AllroundWork, Stretch Shorts</p>
+<p>• 2-Wege-Stretch-Twill 47% Baumwolle, 31% Polyester, 22% Elasthan, 251 g/m² • 4-Wege-Stretch 91,5% Polyamid, 8,5% Elasthan • Taschen aus CORDURA®</p>
+<p>• 2-Wege-Stretch-Twill 47% Baumwolle, 31% Polyester, 22% Elasthan, 251 g/m² • 4-Wege-Stretch 91,5% Polyamid, 8,5% Elasthan • Taschen aus CORDURA®</p>
+<p>Gr. 44–64</p>
+<p>Gr. 44–64</p>
+<p>Art.-Nr. 02200281–...</p>
+<p>Art.-Nr. 02200282–...</p>
+<p>€ 109,00</p>
+<p>€ 82,00</p>
+<p>...0404 Black/Black ...0404 Black/Black</p>
+<p>...0904 White/Black</p>
+<p>...5804 Steel grey/Black</p>
+<p>waibel.at</p>
+<p>...1604 Chili Red/Back</p>
+<p>...9504 Navy/Black</p>
+<p>...2004 Khaki/Black</p>
+<p>...3104 Khaki green/Black</p>
+<p>...3904 Forest green/Black</p>
+<p>...1604 Chili Red/Back</p>
+<p>...2004 Khaki/Black</p>
+<p>...9504 Navy/Black</p>
+<p>...1804 Gray/Black</p>
+<p>...3104 Khaki green/Black</p>
+<p>...3904 Forest green/Black</p>
+<p>...5604 True blue/Black</p>
+<p>...5804 Steel grey/Black</p>
+<p>...5604 True blue/Black</p>
+<p>...1804 Gray/Black</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>29</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · Winter</p>
+<p>30</p>
+</section>
+<section id="s31"><h2>Seite 31–32</h2>
+<p>Entire Überziehhose € 109,00</p>
+<p>Stretch Regenjacke</p>
+<p>• Obermaterial 100% Polyester (recycelt), 185 g/m² • Atmungsaktiv, wasser- und winddicht, mit geklebten Nähten • MPMVP WP ≥ 20000 Pa / Ret ≤ 15 m² Pa/W • Ripstop mit mechanischem Stretch • Knieverstärkung • Zwei Seitentaschen mit Klettverschluss • Schlaufe mit D-Ring • Reflektierende Details für erhöhte Sichtbarkeit • Recyceltes Polyester • Klettverschluss zur Einstellung am Fuß</p>
+<p>€ 132,50</p>
+<p>• 100% Polyester, 190 g/m2 • EN 343 4/4, WP 8.000 mm • Leichtes und dehnbares Material • wind- und wasserdicht, atmungsaktiv • abnehmbare Kapuze • Innentaschen, Napoleontasche im A4 Format, Einschub- und Brusttasche mit Reißverschluss • dunkel segmentierte Reflexstreifen für eine bessere Sichtbarkeit im Dunkeln • Funktionscardigan kann eingezippt werden</p>
+<p>Gr. XS–6XL Gr. XS–5XL</p>
+<p>Art.-Nr. 02001504–...</p>
+<p>Art.-Nr. 02000878–...</p>
+<p>…052 Grün/Schwarz</p>
+<p>PU Regenjacke Dublin € 56,20</p>
+<p>• 100% PU Polyester 190 g/m² • Wasserdicht und atmungsaktiv EN 343 3/1 • WP 5.000 mm • 2-Wege Reißverschluss und Wetterschutzleiste, 2 Taschen mit Patte, versteckte Kapuze mit Kordelzug, elastischer Ärmel mit Klett, Reflexstreifen am Rücken und Brust</p>
+<p>...10 Schwarz</p>
+<p>...051 Marine/Schwarz</p>
+<p>...147 Royalblau/Schwarz</p>
+<p>Stretch Regenhose</p>
+<p>Gr. XS–5XL</p>
+<p>€ 115,00</p>
+<p>Art.-Nr. 02000214–... ...007 marine</p>
+<p>...146 Rot/Schwarz</p>
+<p>...001 oliv</p>
+<p>• 100% Polyester, 190 g/m2 • WP 20000 mm • Wind- und wasserdicht, atmungsaktiv EN 343 4/4 • dunkelsegmentierte Reflexstreifen für eine bessere Sichtbarkeit im Dunkeln • Leichtes und dehnbares Material, verstellbare Taille durch Klett, Gürtelschlaufen, Meterstabtasche, Schenkeltasche mit Reißverschlusstasche, Knieverstärkung aus Cordura</p>
+<p>PU Regenhose Dublin € 40,60</p>
+<p>Gr. XS–5XL</p>
+<p>• 100% PU Polyester 190 g/m² • Wasserdicht und atmugskativ EN 343 3/1 • WP 5.000 mm • Elastischer Bund, 2 Taschendurchgriffe, Meterstabtasche, Seitentasche • Reißverschluss und Reflex am Bein</p>
+<p>Art.-Nr. 02000879–...</p>
+<p>…052 Grün/Schwarz</p>
+<p>Gr. XS–4XL Art.-Nr. 02000215–... ...007 marine</p>
+<p>...001 oliv ...10 Schwarz</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>31</p>
+<p>waibel.at</p>
+<p>...051 Marine/Schwarz</p>
+<p>...146 Rot/Schwarz</p>
+<p>...147 Royalblau/Schwarz</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>32</p>
+</section>
+<section id="s33"><h2>Seite 33–34</h2>
+<p>T-Shirt MIKRALINAR®</p>
+<p>Longsleeve T-Shirt MIKRALINAR®</p>
+<p>• Material: MIKRALINAR®, Single-Jersey aus 50 % Baumwolle und 50 % Polyester, 160 g/m² • 60°C waschbar, Industriewäsche tauglich</p>
+<p>• Material: MIKRALINAR®, Single-Jersey aus 50 % Baumwolle und 50 % Polyester, 160 g/m² • 60°C waschbar, Industriewäsche tauglich</p>
+<p>Gr. XS–6XL</p>
+<p>Gr. XS–6XL</p>
+<p>€ 13,70</p>
+<p>Art.-Nr. 09000964–...</p>
+<p>€ 16,40</p>
+<p>Art.-Nr. 09001335–...</p>
+<p>Art.-Nr. 09001426–...</p>
+<p>Art.-Nr. 09001411–...</p>
+<p>...20 Eisblau</p>
+<p>...59 Eisgrün</p>
+<p>...64 Karbongrau</p>
+<p>...122 Magenta</p>
+<p>...041 Malibublau</p>
+<p>...035 Sonne</p>
+<p>...64 Karbongrau</p>
+<p>...27 Orange</p>
+<p>...01 Weiß</p>
+<p>...05 Schwarz</p>
+<p>...02 Rot</p>
+<p>...27 Orange</p>
+<p>...01 Weiß</p>
+<p>...05 Schwarz</p>
+<p>...22 Schokolade</p>
+<p>...02 Rot</p>
+<p>...10 Royalblau</p>
+<p>...28 Anthrazit</p>
+<p>...072 Tanne</p>
+<p>...34 Tinte</p>
+<p>...17 Weinrot</p>
+<p>...40 Kiwi</p>
+<p>...28 Anthrazit</p>
+<p>...072 Tanne</p>
+<p>...34 Tinte</p>
+<p>...17 Weinrot</p>
+<p>...40 Kiwi</p>
+<p>...80 Khaki</p>
+<p>...328 Anthrazit meliert</p>
+<p>...43 Titan</p>
+<p>...15 Grau meliert</p>
+<p>...129 Ultramarinblau</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>33</p>
+<p>waibel.at</p>
+<p>...10 Royalblau</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>34</p>
+</section>
+<section id="s35"><h2>Seite 35–36</h2>
+<p>Poloshirt MIKRALINAR®</p>
+<p>Sweatshirt MIKRALINAR®</p>
+<p>• Material: MIKRALINAR®, Single-Jersey aus 50 % Baumwolle und 50 % Polyester, 200 g/m² • 60°C waschbar, Industriewäsche tauglich</p>
+<p>• Material: MIKRALINAR®, Single-Jersey aus 50 % Baumwolle und 50 % Polyester, 300 g/m² • 60°C waschbar, Industriewäsche tauglich • Innenseite nicht angeraut (French Terry).</p>
+<p>€ 30,60</p>
+<p>€ 38,40</p>
+<p>Gr. XS–6XL Art.-Nr. 09001427–...</p>
+<p>Gr. XS–6XL</p>
+<p>Art.-Nr. 09001416–...</p>
+<p>Art.-Nr. 09000880–...</p>
+<p>...20 Eisblau</p>
+<p>...59 Eisgrün</p>
+<p>...64 Karbongrau</p>
+<p>...122 Magenta</p>
+<p>...041 Malibublau</p>
+<p>...035 Sonne</p>
+<p>...64 Karbongrau</p>
+<p>...035 Sonne</p>
+<p>...27 Orange</p>
+<p>...01 Weiß</p>
+<p>...05 Schwarz</p>
+<p>...22 Schokolade</p>
+<p>...27 Orange</p>
+<p>...01 Weiß</p>
+<p>...05 Schwarz</p>
+<p>...22 Schokolade</p>
+<p>...02 Rot</p>
+<p>...10 Royalblau</p>
+<p>...02 Rot</p>
+<p>...10 Royalblau</p>
+<p>...28 Anthrazit</p>
+<p>...072 Tanne</p>
+<p>...34 Tinte</p>
+<p>...17 Weinrot</p>
+<p>...28 Anthrazit</p>
+<p>...072 Tanne</p>
+<p>...34 Tinte</p>
+<p>...17 Weinrot</p>
+<p>...40 Kiwi</p>
+<p>...80 Khaki</p>
+<p>...40 Kiwi</p>
+<p>...80 Khaki</p>
+<p>...328 Anthrazit meliert</p>
+<p>...43 Titan</p>
+<p>...15 Grau meliert</p>
+<p>...129 Ultramarinblau</p>
+<p>...328 Anthrazit meliert</p>
+<p>...43 Titan</p>
+<p>...15 Grau meliert</p>
+<p>...129 Ultramarinblau</p>
+<p>waibel.at</p>
+<p>...128 Nougat</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>35</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>36</p>
+</section>
+<section id="s37"><h2>Seite 37–38</h2>
+<p>T-Shirt Sunrise</p>
+<p>Polo Venice</p>
+<p>• 100% Baumwolle Jersey, 190 g/m² • Rundhalsausschnitt, kurzärmelig • Verstärkungsband in Kontrastfarbe von Schulter zu Schulter, das im Kragen sichtbar ist • UV Sonnenschutz LSF 50</p>
+<p>• 100% Baumwolle Piquet, 200 g/m² • 3-Knopf-Leiste am Kragen • Nackenband in Kontrastfarbe, Stretchnähte, seitliches Verstärkungsband</p>
+<p>€ 7,00</p>
+<p>€ 13,50</p>
+<p>Gr. XS–5XL</p>
+<p>Gr. XS–5XL Art.-Nr. 09001534–...</p>
+<p>Art.-Nr. 09001535–...</p>
+<p>Art.-Nr. 09001538–...</p>
+<p>Art.-Nr. 09001537–...</p>
+<p>Gelb, Atollblau und Hellblau nur XS-XL</p>
+<p>...000 Weiß</p>
+<p>...01000 Gelb</p>
+<p>...02000 Orange</p>
+<p>...03000 Rot</p>
+<p>...0400 Bordeaux</p>
+<p>...07000 Grün</p>
+<p>...000 Weiß</p>
+<p>...01000 Gelb</p>
+<p>...02000 Orange</p>
+<p>...03000 Rot</p>
+<p>...0400 Bordeaux</p>
+<p>...07000 Grün</p>
+<p>...07003 Geleegrün</p>
+<p>...07007 Sauergrün</p>
+<p>...08007 Marineblau</p>
+<p>...09000 Königsblau</p>
+<p>...09001 Atollblau</p>
+<p>...10000 Hellblau</p>
+<p>...07003 Geleegrün</p>
+<p>...07007 Sauergrün</p>
+<p>...08007 Marineblau</p>
+<p>...09000 Königsblau</p>
+<p>...09001 Atollblau</p>
+<p>...13001 Grau meliert</p>
+<p>...13007 Rauchgrau</p>
+<p>...13042 Anthrazit</p>
+<p>...14000 Schwarz</p>
+<p>...13007 Rauchgrau</p>
+<p>...13042 Anthrazit</p>
+<p>...14000 Schwarz</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>37</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>38</p>
+</section>
+<section id="s39"><h2>Seite 39–40</h2>
+<p>Sweatshirt Mistral+</p>
+<p>Sweatshirt mit Kapuze Atlanta+</p>
+<p>• 70% Baumwolle, 30% Polyester, 300 g/m² • Rundhalsausschnitt, Raglanärmeln</p>
+<p>• 70% Baumwolle, 30% Polyester, 300 g/m² • Kapuze mit zwei Nähten und weißem Kordelzug • Metallösen, Raglanärmeln, V-Ziernaht am Ausschnitt, Kängurutaschen, Raglanärmel • Reißverschlusstäschchen</p>
+<p>€ 21,70</p>
+<p>€ 33,80</p>
+<p>Gr. XS–5XL Art.-Nr. 09002123–...</p>
+<p>Art.-Nr. 09002893–...</p>
+<p>Gr. XS–5XL Art.-Nr. 09002894–...</p>
+<p>Art.-Nr. 09002800–...</p>
+<p>...000 Weiß</p>
+<p>...01000 Gelb</p>
+<p>...03000 Rot</p>
+<p>...0400 Bordeaux</p>
+<p>...07000 Grün</p>
+<p>...07003 Geleegrün</p>
+<p>...000 Weiß</p>
+<p>...01000 Gelb</p>
+<p>...02000 Orange</p>
+<p>...03000 Rot</p>
+<p>...0400 Bordeaux</p>
+<p>...07003 Geleegrün</p>
+<p>...08007 Marineblau</p>
+<p>...09000 Königsblau</p>
+<p>...13001 Grau meliert</p>
+<p>...13007 Rauchgrau</p>
+<p>...13042 Anthrazit</p>
+<p>...14000 Schwarz</p>
+<p>...08007 Marineblau</p>
+<p>...09000 Königsblau</p>
+<p>...09001 Atollblau</p>
+<p>...13007 Rauchgrau</p>
+<p>...13042 Anthrazit</p>
+<p>...14000 Schwarz</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>39</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>40</p>
+</section>
+<section id="s41"><h2>Seite 41–42</h2>
+<p>GAME® T-Shirt</p>
+<p>Poloshirt / Stretch</p>
+<p>• 98% Baumwolle, 2% Viskose, 160 g/m² • Rundhalsausschnitt, vierfachem Ripp-Abschluss • Nacken- und Schulterband</p>
+<p>• 95% Baumwolle, 5% Elasthan, 210–220 g/m² • Nackenband, Nackenspiegel und Leiste mit Ton-in-Ton-Knöpfe</p>
+<p>€ 7,80</p>
+<p>€ 23,00</p>
+<p>Gr. XS–4XL</p>
+<p>Gr. XS–3XL</p>
+<p>Art.-Nr. 09000007–...</p>
+<p>Art.-Nr. 09000008–...</p>
+<p>Art.-Nr. 09000006–...</p>
+<p>...001 Weiß</p>
+<p>...200 Hellgrau meliert</p>
+<p>...210 Grau meliert</p>
+<p>...330 Rot</p>
+<p>...370 Gelb</p>
+<p>...510 Lime</p>
+<p>...001 Weiß</p>
+<p>...210 Grau meliert</p>
+<p>...295 Koks</p>
+<p>...320 Cerise</p>
+<p>...330 Rot</p>
+<p>...345 Bordeaux</p>
+<p>...590 Flaschengrün</p>
+<p>...630 Lila</p>
+<p>...700 Hellblau</p>
+<p>...730 Cyan</p>
+<p>...770 Königsblau</p>
+<p>...790 Navy</p>
+<p>...035 Orange</p>
+<p>...510 Lime</p>
+<p>...520 Mint</p>
+<p>...530 Grün</p>
+<p>...570 Oliv</p>
+<p>...630 Lila</p>
+<p>...650 Mokka</p>
+<p>...700 Hellblau</p>
+<p>...735 Azur</p>
+<p>...770 Königsblau</p>
+<p>...790 Navy</p>
+<p>...900 Schwarz</p>
+<p>...900 Schwarz</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>41</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>42</p>
+</section>
+<section id="s43"><h2>Seite 43–44</h2>
+<p>*</p>
+<p>Merino Socken € 24,20</p>
+<p>...002 Black</p>
+<p>• 82% Merinowolle 18% Polyamid • Doppelt verstärkter Fußteil aus 100% Merinoplüsch • Antibakteriell, schweißabsorbierend</p>
+<p>...X77 Dark navy / Dark navy</p>
+<p>...808 Black / Black</p>
+<p>* ...660 Charcoal</p>
+<p>*</p>
+<p>Gr. 37/38–49/50 Art.-Nr. 02000252</p>
+<p>Arbeitssocken mit Merinowolle 1er-Pack</p>
+<p>*</p>
+<p>...076 Grey</p>
+<p>...003 Navy</p>
+<p>...048 Pink</p>
+<p>...001 White</p>
+<p>*</p>
+<p>...640 Silver</p>
+<p>...670 Darkgrey</p>
+<p>...004 Red</p>
+<p>...550 Olive</p>
+<p>...555 Khaki</p>
+<p>...235 Orange</p>
+<p>...052 Stone</p>
+<p>...073 Darknavy</p>
+<p>...X94 Fresh Green</p>
+<p>...A10 Dark Pink</p>
+<p>...B32 Carolinablue</p>
+<p>...P93 Chinablue</p>
+<p>...ZA1 Coyotebrown</p>
+<p>...X90 Curry</p>
+<p>...A08 DarkGrey / DarkGrey</p>
+<p>...ZU2 DarkLeafgreen</p>
+<p>...210 Gold</p>
+<p>...X93 Hawaiian Ocean</p>
+<p>...082 Maroon</p>
+<p>...350 Purple</p>
+<p>...X95 Rose Brown</p>
+<p>...t54 Slateblue</p>
+<p>...Q33 Spicy Orange</p>
+<p>...X80 Spruce</p>
+<p>...X92 Pepper Green</p>
+<p>...145 Brown</p>
+<p>…050 Royal</p>
+<p>Flexfit Cap Wooly</p>
+<p>€ 24,50</p>
+<p>• 55% Merino Wolle 43% Polyamid 2% Elasthan • antibakteriell und temperaturregulierend • Netzgewebe-Einsätze für gute atmungsaktive Eigenschaften • feuchtigkeitsabsorbierend und temperaturregulierend aufgrund der natürlichen Eigenschaften der Wolle • speziell konstruierter Strumpfschaft für bessere Durchblutung • zusätzlicher Halt und Komfort um Fußwölbung, Spann und Achillessehne • weiche Innenseite, Frottee im Bereich des Fußes • Verstärkungen an der Ferse und den Zehen • hohe Isolierfähigkeit macht den Strumpf ideal für den Einsatz bei allen Arbeitsbedingungen • 1er-Pack</p>
+<p>€ 14,30</p>
+<p>• Silberne Schirmunterseite (bei Black / Black in Schwarz) • Geschlossene Rückseite ohne Verschluss • Weiches gekämmtes Obermaterial • Material: 63% Polyester, 34% Baumwolle, 3% Elasthan, 300 g/m²</p>
+<p>Gr. 38/40–47/48 Art.-Nr. 02001244</p>
+<p>Gr. Kleinkind* - Kind* - Jugend - XS / S - S / M - L / XL - XXL Art.-Nr. 09001633–...</p>
+<p>...002 Black</p>
+<p>...002 Schwarz</p>
+<p>Waibel Flex Gürtel 120 cm</p>
+<p>Hosengürtel 120 cm</p>
+<p>• Elastischer Textilgürtel mit Kunststoffschnalle • Größe verstellbar</p>
+<p>• Mit Metallschnalle • Länge individuell kürzbar</p>
+<p>€ 16,40</p>
+<p>...BL/WH Schwarz/Weiß</p>
+<p>...239 Charcoal/Black</p>
+<p>...GR/WH Dunkelgrau/Weiß</p>
+<p>...003 Navy</p>
+<p>...640 Silver</p>
+<p>...001 Weiß</p>
+<p>Flexfit Retro Trucker Kappe</p>
+<p>€ 9,90</p>
+<p>€ 9,90</p>
+<p>• 47% Baumwolle 28% Nylon 25% Polyester • Atmungsaktive Rückseite aus Kontrast Trucker-Mesh • Kunststoff-Verschluss und Schirmunterseite farblich passend</p>
+<p>Art.-Nr. 02000137</p>
+<p>Art.-Nr. 02000310–...</p>
+<p>Art.-Nr. 02000570 ...R41 Heather Grey/Black</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>43</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>44</p>
+</section>
+<section id="s45"><h2>Seite 45–46</h2>
+<p>Cobra Hochschuh S3</p>
+<p>Scout Hochschuh S3 SRC HRO HI WR</p>
+<p>• Schutzhochschuh aus Anfibio-Leder • Eingebaute Glasfiberverstärkung im Schaft und Fersenbereich • atmungsaktives Lederfutter • Textile, durchtrittsichere Zwischensohle • doppeltes Fersenleder • kevlarverstärkte Nähte • S3 • Überwurfkappe</p>
+<p>• Obermaterial aus Microfiber und Velourleder, 3D Air Futter • Aluminiumkappe, sehr widerstandsfähiger textiler Durchtrittschutz K+ • wasserdichte und atmungsaktive Out Dry Membrane • Spezial-Schnürsystem für leichtes Ein- und Aussteigen • Vibram Fire&amp;Ice Laufsohle für optimalen Grip, bis 300°C hitzebeständig • ÖNORM Z1259</p>
+<p>Gr. 39–47</p>
+<p>Art.-Nr. 04000221</p>
+<p>€ 130,00</p>
+<p>€ 140,00</p>
+<p>Gr. 36–50</p>
+<p>Art.-Nr. 04000010</p>
+<p>Defender Hochschuh S3 HI CI WR SRC € 159,00</p>
+<p>Cruiser Halbschuh S3 SRC ESD € 99,90</p>
+<p>• Aluminiumkappe und textiler Durchtrittschutz • Nubuck Hydrotech und Velourspaltleder, 3D Air Futter • PU/PU ESD plus Sohle • DGUV 112 191, ÖNORM Z1259, Schutzklasse S3</p>
+<p>• Obermaterial wasserabweisendes Dakar-Leder und Stoff • Schutzkappe Fiberglas, metallfreier Durchtrittschutz • atmungsaktive und wasserdichte GORE-TEX Membrane • kälteresistent bis -30°C, 300°C hitzebeständige VIBRAM Laufsohle aus rutschfestem Gummi • dämpfende Einlagesohle, Gummi-Überkappe</p>
+<p>Gr. 35–48</p>
+<p>Gr. 39–48</p>
+<p>Art.-Nr. 04000027</p>
+<p>Art.-Nr. 04000272</p>
+<p>Cruiser Hochschuh S3 SRC ESD</p>
+<p>Alpin Hochgebirgsschuh</p>
+<p>• Aluminiumkappe und textiler Durchtrittschutz • Nubuck Hydrotech und Velourspaltleder, 3D Air Futter • PU/PU ESD plus Sohle • DGUV 112 191, ÖNORM Z1259, Schutzklasse S3</p>
+<p>• Obermaterial Rindleder für stärkste Beanspruchung • weiches Lederinnenfutter für ein angenehmes Fußklima • spezielle Verstärkung aus Nylon und Glasfieber • handlaminierte Gummiverschalung, kugelgelagerte Ösen • steigeisenfähig • glasfaserverstärkte Zwischensohle • Vibram Teton Sohle</p>
+<p>€ 270,00</p>
+<p>€ 109,20</p>
+<p>Gr. 35–48 Art.-Nr. 04000141</p>
+<p>Gr. 39–47 Art.-Nr. 04000055</p>
+<p>Scout Halbschuh S3 SRC HRO HI WR € 135,00</p>
+<p>• Obermaterial aus Microfiber und Velourleder, 3D Air Futter • Aluminiumkappe, sehr widerstandsfähiger textiler Durchtrittschutz K+ • Spezial-Schnürsystem für leichtes Ein- und Aussteigen • Vibram Fire&amp;Ice Laufsohle für optimalen Grip, bis 300°C hitzebeständig • ÖNORM Z1259“ Gr. 36–50 Art.-Nr. 04000220</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>45</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>46</p>
+</section>
+<section id="s47"><h2>Seite 47–48</h2>
+<p>Weizenstroh Sonnenbrille</p>
+<p>Schutzbrille Pole Star</p>
+<p>• Sonnenbrille aus Weizenstroh (60% Wheatstraw, 40% Plastik) • UV 400-Schutz, • verpackt in Kraft-Papier-Box • Mindestmenge: 250 Stück</p>
+<p>• Polarisierende Linsen eliminieren horizontale Reflektionen und starke Blendung • weiche Bügelspitzen und Gumminasensteg für sehr guten Komfort leichtes umschließendes Design • 99% UV-Schutz, kratzfeste Beschichtung</p>
+<p>Preis auf Anfrage</p>
+<p>Mit Ihrem Logo</p>
+<p>€ 29,90</p>
+<p>Art.-Nr. 08000181</p>
+<p>Art.-Nr. 13000081</p>
+<p>Andrew Nepal Safety S3 € 268,00</p>
+<p>• Außenleder Perwanger, gefettet, 2.6 mm, Südtiroler Fabrikat • Innenfutter: Sympatex • Schuheinlage: Memory Foam System (MFS) für eine angenehme Passform • vorgeformte Ferse = Schuh passt sich an die Fußform beim Fersengelenk an (ergonomisch) • keine Nahtstelle im Fersenbereich • verbiege- und rostfreie Stahlösen • Kugelgelagerte Haken mit Stahlösen zum Binden • Hohe Gummibandage = wasserdicht • Sohlenaufbau: Sohlengelenk stoßdämpfend, federndes Antivibrationssystem • Stahlkappe, durchtrittsichere Sohle, antistatisch • Schafthöhe: 14 cm • Gewicht: 890 g/halbes Paar • EN ISO 20345:2011 S3 • S3-SB-SRC-E-WRU-P</p>
+<p>Schwarz</p>
+<p>Blau</p>
+<p>Gr. 39–49 (halbe Größen erhältlich) Art.-Nr. 04400058 Grün</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>47</p>
+<p>waibel.at</p>
+<p>Bergbahnen 2026 · 4 Seasons</p>
+<p>48</p>
+</section>
+<!-- SEO-END -->
+  </div>
+
+  <script src="assets/page-flip.browser.js"></script>
+  <script src="pages.js"></script>
+  <script>
+    (function () {
+      var PAGE_W = 620, PAGE_H = 877;   // Seitenverhältnis A4
+      var MIN_W = 240;                  // unter 2 × MIN_W Containerbreite: Einzelseite
+      var stage = document.getElementById('stage');
+      var book = null;
+      var pos = document.getElementById('pos');
+      var prev = document.getElementById('prev');
+      var next = document.getElementById('next');
+      var BLANK = window.BLANK || [];   // leere Ausgleichsseiten (nur Doppelseiten-Ansicht)
+      var flip = null, portrait = null, list = [], poll = null;
+
+      var TOTAL = window.PAGES.length - BLANK.length;   // Seiten ohne Leerseiten
+      function numOf(i) { var n = 0; BLANK.forEach(function (b) { if (b < i) n++; }); return i + 1 - n; }
+      function idxOf(num) { for (var i = 0; i < window.PAGES.length; i++) if (BLANK.indexOf(i) < 0 && numOf(i) === num) return i; return 0; }
+
+      // Index in PAGES <-> Index in der aktuellen Liste
+      function toList(i) { var n = 0; BLANK.forEach(function (b) { if (b < i) n++; }); return portrait ? i - n : i; }
+      function fromList(j) { if (!portrait) return j; var i = j; BLANK.forEach(function (b) { if (b <= i) i++; }); return i; }
+
+      function build(startIdx) {
+        if (flip) { flip.destroy(); flip = null; }   // entfernt Container und dessen Elternelement
+        stage.innerHTML = '';
+        var holder = document.createElement('div'); holder.id = 'holder'; stage.appendChild(holder);
+        book = document.createElement('div'); book.id = 'book'; holder.appendChild(book);
+        portrait = stage.clientWidth < 2 * MIN_W;
+        list = window.PAGES.filter(function (_, i) { return !(portrait && BLANK.indexOf(i) >= 0); });
+        list.forEach(function (src, j) {
+          var d = document.createElement('div'); d.className = 'page';
+          var img = new Image(); img.src = src; img.alt = BLANK.indexOf(window.PAGES.indexOf(src)) >= 0 ? '' : 'Seite ' + numOf(window.PAGES.indexOf(src)); img.draggable = false;
+          if (BLANK.indexOf(window.PAGES.indexOf(src)) >= 0) d.className += ' blank';   // Leerseite: unsichtbar
+          d.appendChild(img); book.appendChild(d);
+        });
+        flip = new St.PageFlip(book, {
+          width: PAGE_W, height: PAGE_H, size: 'stretch',
+          minWidth: MIN_W, maxWidth: 1400, minHeight: 340, maxHeight: 1980,
+          showCover: false, usePortrait: true,
+          maxShadowOpacity: 0.35, flippingTime: 700,
+          mobileScrollSupport: false,   // Wischen blättert, statt die Seite zu scrollen
+          swipeDistance: 20, clickEventForward: true
+        });
+        flip.loadFromHTML(book.querySelectorAll('.page'));
+        // Seitenanzeige per Intervall abgleichen (unabhängig vom Auslöser: Button, Wischen, Tastatur)
+        clearInterval(poll); var lastJ = -1;
+        poll = setInterval(function () {
+          var j = flip.getCurrentPageIndex(); if (j !== lastJ) { lastJ = j; update(); }
+        }, 120);
+        flip.on('init', function () {
+          var l = document.getElementById('loading'); if (l) l.remove();
+          flip.turnToPage(toList(startIdx)); update();
+        });
+      }
+
+      // Sichtbare echte Seiten (Indizes in PAGES, ohne Leerseiten)
+      function visiblePages() {
+        var j = flip.getCurrentPageIndex(), n = list.length;
+        var idx = portrait ? [fromList(j)] : [fromList(j), j + 1 < n ? fromList(j + 1) : -1];
+        return idx.filter(function (i) { return i >= 0 && BLANK.indexOf(i) < 0; });
+      }
+
+      function update() {
+        var j = flip.getCurrentPageIndex(), n = list.length;
+        var nums = visiblePages().map(numOf);
+        pos.textContent = 'Seite ' + nums.join('–') + ' / ' + TOTAL;
+        prev.disabled = j === 0;
+        next.disabled = portrait ? j >= n - 1 : j + 2 >= n;
+        if (nums.length) history.replaceState(null, '', '#' + nums[0]);
+      }
+
+      // ---- Zoom: aktuelle Seite(n) in hoher Auflösung, verschieb- und vergrößerbar ----
+      var zoomEl = document.getElementById('zoom'), zScroll = document.getElementById('zoomScroll'),
+          zInner = document.getElementById('zoomInner'), zLevel = document.getElementById('zoomLevel');
+      var zScale = 1, Z_MIN = 1, Z_MAX = 4, zImgs = [];
+
+      function zoomLayout(cx, cy) {   // cx/cy: Bildmittelpunkt in Anteilen (0..1), der sichtbar bleiben soll
+        var vw = zScroll.clientWidth, vh = zScroll.clientHeight, k = zImgs.length;
+        var base = Math.min(vh, vw / (k * PAGE_W / PAGE_H));
+        zImgs.forEach(function (im) { im.style.height = Math.round(base * zScale) + 'px'; });
+        if (cx != null) {
+          zScroll.scrollLeft = cx * zScroll.scrollWidth - vw / 2;
+          zScroll.scrollTop = cy * zScroll.scrollHeight - vh / 2;
+        }
+        zLevel.textContent = Math.round(zScale * 100) + ' %';
+        document.getElementById('zOut').disabled = zScale <= Z_MIN + 0.01;
+        document.getElementById('zIn').disabled = zScale >= Z_MAX - 0.01;
+      }
+      function zoomTo(s, fx, fy) {   // fx/fy: Punkt in Anteilen der Gesamtfläche
+        var c = zCenter();
+        zScale = Math.max(Z_MIN, Math.min(Z_MAX, s));
+        zoomLayout(fx != null ? fx : c[0], fy != null ? fy : c[1]);
+      }
+      function zCenter() {
+        return [(zScroll.scrollLeft + zScroll.clientWidth / 2) / zScroll.scrollWidth,
+                (zScroll.scrollTop + zScroll.clientHeight / 2) / zScroll.scrollHeight];
+      }
+      function openZoom() {
+        zInner.innerHTML = ''; zImgs = [];
+        visiblePages().forEach(function (i) {
+          var im = new Image(), src = window.PAGES[i];
+          im.src = src; im.alt = 'Seite ' + numOf(i); im.draggable = false;
+          var big = new Image();
+          big.onload = function () { im.src = big.src; };
+          big.src = src.replace('pages/', 'large/');
+          zInner.appendChild(im); zImgs.push(im);
+        });
+        zScale = 1; zoomEl.hidden = false; zoomLayout(0.5, 0.5);
+        document.getElementById('zClose').focus();
+      }
+      function closeZoom() { zoomEl.hidden = true; zInner.innerHTML = ''; document.getElementById('zoomBtn').focus(); }
+      var zoomOpen = function () { return !zoomEl.hidden; };
+
+      document.getElementById('zoomBtn').addEventListener('click', openZoom);
+      document.getElementById('zClose').addEventListener('click', closeZoom);
+      document.getElementById('zIn').addEventListener('click', function () { zoomTo(zScale * 1.5); });
+      document.getElementById('zOut').addEventListener('click', function () { zoomTo(zScale / 1.5); });
+      window.addEventListener('resize', function () { if (zoomOpen()) zoomLayout(); });
+
+      // Ziehen mit der Maus verschiebt; ein Klick ohne Ziehen wechselt zwischen Übersicht und 2,5-fach
+      var drag = null;
+      zScroll.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        drag = { x: e.clientX, y: e.clientY, l: zScroll.scrollLeft, t: zScroll.scrollTop, moved: false };
+        zScroll.setPointerCapture(e.pointerId);
+      });
+      zScroll.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; zScroll.classList.add('drag'); }
+        zScroll.scrollLeft = drag.l - dx; zScroll.scrollTop = drag.t - dy;
+      });
+      function endDrag(e) {
+        if (!drag) return;
+        var d = drag; drag = null; zScroll.classList.remove('drag');
+        if (!d.moved && e.type === 'pointerup') {
+          var r = zInner.getBoundingClientRect();
+          var fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+          if (zScale > 1.01) zoomTo(1, 0.5, 0.5);
+          else zoomTo(2.5, Math.max(0, Math.min(1, fx)), Math.max(0, Math.min(1, fy)));
+        }
+      }
+      zScroll.addEventListener('pointerup', endDrag);
+      zScroll.addEventListener('pointercancel', endDrag);
+      zScroll.addEventListener('wheel', function (e) {   // Strg/Cmd + Mausrad bzw. Trackpad-Pinch
+        if (!(e.ctrlKey || e.metaKey)) return;
+        e.preventDefault();
+        var r = zInner.getBoundingClientRect();
+        var fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+        zoomTo(zScale * Math.exp(-e.deltaY * 0.01), Math.max(0, Math.min(1, fx)), Math.max(0, Math.min(1, fy)));
+      }, { passive: false });
+
+      prev.addEventListener('click', function () { flip.flipPrev(); });
+      next.addEventListener('click', function () { flip.flipNext(); });
+      document.addEventListener('keydown', function (e) {
+        if (zoomOpen()) {
+          if (e.key === 'Escape') closeZoom();
+          else if (e.key === '+' || e.key === '=') zoomTo(zScale * 1.5);
+          else if (e.key === '-') zoomTo(zScale / 1.5);
+          return;
+        }
+        if (e.key === 'z' || e.key === 'Z') openZoom();
+        else if (e.key === 'ArrowLeft') flip.flipPrev();
+        else if (e.key === 'ArrowRight') flip.flipNext();
+        else if (e.key === 'Home') flip.flip(0);
+        else if (e.key === 'End') flip.flip(list.length - 1);
+      });
+
+      // Bei Wechsel Hoch-/Querformat (Drehen, Fenster ändern) neu aufbauen
+      var t;
+      window.addEventListener('resize', function () {
+        clearTimeout(t);
+        t = setTimeout(function () {
+          if ((stage.clientWidth < 2 * MIN_W) !== portrait) build(fromList(flip.getCurrentPageIndex()));
+        }, 200);
+      });
+
+      var m = /^#(\d+)$/.exec(location.hash);
+      build(m ? idxOf(Math.max(1, Math.min(TOTAL, +m[1]))) : 0);
+    })();
+  </script>
+</body>
+</html>

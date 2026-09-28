@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+Thumbs.db
+
+# Von build.sh generierte Ausgabe – aus dem Quell-PDF jederzeit neu erzeugbar
+# (siehe README.md), daher nicht versioniert.
+/pages/
+/large/
+/pages.js
+/katalog.pdf
