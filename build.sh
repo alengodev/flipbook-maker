@@ -5,6 +5,12 @@
 # Aufruf: ./build.sh ../katalog.pdf [dpi der Zoom-Bilder]
 # Benötigt: poppler (pdftoppm, pdfinfo, pdftotext), imagemagick (magick), python3, ghostscript (gs, optional)
 #
+# Jede Option (PDF-Datei, Zoom-dpi, Titelseiten, Download-PDF-Auflösung/-Qualität,
+# Titel/Überschrift) kann per Argument/Env-Var gesetzt werden – siehe unten. Fehlt eine,
+# wird sie beim Aufruf interaktiv abgefragt, mit sinnvollem Vorschlag (Enter übernimmt ihn).
+# Läuft das Skript nicht in einem Terminal (z. B. automatisiert/CI), werden alle fehlenden
+# Optionen ohne Nachfrage auf ihren Vorschlag gesetzt.
+#
 # Doppelseiten (Breite > 900pt) werden in linke/rechte Hälfte geteilt.
 # Titelseiten stehen rechts: davor wird eine leere, transparente linke Seite eingefügt.
 # So sind alle Seiten "weiche" Seiten mit demselben Blättereffekt (kein showCover).
@@ -21,16 +27,47 @@
 #
 # output/ enthält am Ende alles, was auf den Webserver muss – sonst nichts.
 set -euo pipefail
-PDF="${1:?PDF angeben}"; DPI="${2:-250}"; Q=80; SMALL=1240   # pages/ = Blätteransicht (SMALL px breit), large/ = Zoom
-COVERS="${COVERS:-auto}"
-TITLE="${TITLE:-}"; H1="${H1:-}"
+PDF_ARG="${1:-}"; DPI_ARG="${2:-}"
 cd "$(dirname "$0")"
+
+# Fragt interaktiv nach $1 mit Vorschlag $2 (Enter übernimmt ihn). Ohne Terminal an
+# stdin (z. B. automatisierter Aufruf) wird der Vorschlag direkt verwendet.
+ask() {
+  local prompt="$1" default="$2" reply
+  if [ -t 0 ]; then
+    read -r -p "$prompt [$default]: " reply
+    printf '%s' "${reply:-$default}"
+  else
+    printf '%s' "$default"
+  fi
+}
+
+PDF="$PDF_ARG"
+if [ -z "$PDF" ]; then
+  default_pdf=$(ls -t ./*.pdf 2>/dev/null | head -1); default_pdf="${default_pdf#./}"
+  PDF=$(ask "PDF-Datei" "$default_pdf")
+fi
+[ -z "$PDF" ] && { echo "PDF angeben" >&2; exit 1; }
+
+DPI="$DPI_ARG"; [ -z "$DPI" ] && DPI=$(ask "Zoom-Auflösung (dpi)" "250")
+Q=80; SMALL=1240   # pages/ = Blätteransicht (SMALL px breit), large/ = Zoom
+
+COVERS="${COVERS:-}"; [ -z "$COVERS" ] && COVERS=$(ask "Titelseiten (auto, oder z.B. '1 9')" "auto")
+
+PDF_DPI="${PDF_DPI:-}"; [ -z "$PDF_DPI" ] && PDF_DPI=$(ask "Download-PDF Auflösung (dpi, 0 = Original)" "110")
+PDF_JPEGQ="${PDF_JPEGQ:-}"; [ -z "$PDF_JPEGQ" ] && PDF_JPEGQ=$(ask "Download-PDF JPEG-Qualität" "75")
+
+cur_title=$(sed -n 's:.*<title>\(.*\)</title>.*:\1:p' index.html | head -1)
+cur_h1=$(sed -n 's:.*<h1>\(.*\)</h1>.*:\1:p' index.html | head -1)
+TITLE="${TITLE:-}"; [ -z "$TITLE" ] && TITLE=$(ask "Seitentitel <title>" "$cur_title")
+H1="${H1:-}"; [ -z "$H1" ] && H1=$(ask "Überschrift <h1> (SEO)" "$cur_h1")
+export TITLE H1   # müssen für den python3-Schritt unten als Env-Variablen sichtbar sein
+
 OUT=output
 rm -rf "$OUT" && mkdir -p "$OUT/pages" "$OUT/large"
 
-# Download-PDF (Link im Footer): Bilder auf PDF_DPI (Standard 110) verkleinern, Text und Vektorgrafiken bleiben scharf.
+# Download-PDF (Link im Footer): Bilder auf PDF_DPI verkleinern, Text und Vektorgrafiken bleiben scharf.
 # PDF_DPI=0 kopiert das Original unverändert. Ohne Ghostscript (gs) wird ebenfalls kopiert.
-PDF_DPI="${PDF_DPI:-110}"; PDF_JPEGQ="${PDF_JPEGQ:-75}"
 if [ "$PDF_DPI" != "0" ] && command -v gs >/dev/null; then
   # Hinweis: bewusst OHNE -dColorConversionStrategy=/LeaveColorUnchanged – in Kombination mit
   # eingebetteten ICC-Bildprofilen bricht Ghostscript 10.x das Downsampling sonst ab
