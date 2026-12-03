@@ -136,3 +136,4 @@ If Ghostscript isn't installed, the script copies the original file instead and 
 - **Spreads are paired up wrong, or a cover ends up on the left:** set the cover pages by hand with `COVERS` (see above).
 - **`command not found: pdftoppm` or `magick`:** install the prerequisites (step 1).
 - **Pages look blurry:** increase the zoom dpi, or increase `SMALL` (the width of the flipbook images, default 1240) in `build.sh`.
+- **Ghostscript prints "Cannot use DeviceIndependentColor for a Blending colour space" / "Change ColorConversionStrategy or BlendConversionStrategy":** harmless warning, not an error. It shows up for PDFs with transparency/blend groups that carry embedded color profiles; `katalog.pdf` is still generated correctly and colors stay unchanged. Safe to ignore as long as the script finishes and prints the "katalog.pdf optimiert" line.
