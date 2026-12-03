@@ -88,6 +88,12 @@ COVERS="1" ./build.sh catalog.pdf          # only PDF page 1 is a cover
 COVERS="1 13" ./build.sh catalog.pdf       # a second booklet starts on PDF page 13
 ```
 
+**Title and heading.** `build.sh` doesn't touch these by default — the `<title>` and the hidden `<h1>` in `index.html` just keep whatever text is already there. Override them per build with `TITLE`/`H1`:
+
+```bash
+TITLE="Catalog 2027" H1="Acme Inc. – Catalog 2027" ./build.sh catalog.pdf
+```
+
 ## Text for search engines
 
 `build.sh` uses `pdftotext` to read the text of every PDF page and inserts it into `index.html` between the markers `<!-- SEO-START -->` and `<!-- SEO-END -->`. It's plain HTML there (a "Page 4–5" heading plus paragraphs), invisible to visitors but readable by search engines and screen readers. This block is rewritten on every build, so there's nothing to edit by hand.
@@ -119,7 +125,7 @@ If Ghostscript isn't installed, the script copies the original file instead and 
 - **Logo:** replace `assets/logo.png` (header height 40 px, 32 px on mobile).
 - **Brand color:** change `--brand` near the top of `index.html`.
 - **PDF download:** the footer link (`#pdfLink` in `index.html`) points to `katalog.pdf` (next to `index.html` in `output/`). The filename visitors get when saving is set in the `download="..."` attribute and can be changed there. To remove the link entirely, delete the `<a id="pdfLink" …>` block.
-- **Header title:** change the header text and the `<title>` in `index.html`.
+- **Header title:** change the header text in `index.html`, or set `<title>`/`<h1>` per build with `TITLE`/`H1` (see above).
 - **Deep link to a page:** `index.html#20` opens page 20.
 
 ## Controls

@@ -16,10 +16,14 @@
 #
 # Download-PDF: Bildauflösung mit PDF_DPI (Standard 110), Qualität mit PDF_JPEGQ (Standard 75).
 #
+# Titel/Überschrift überschreiben (sonst bleibt der bisherige Text in index.html stehen):
+#   TITLE="Katalog 2027" H1="Waibel workwear – Katalog 2027" ./build.sh katalog.pdf
+#
 # output/ enthält am Ende alles, was auf den Webserver muss – sonst nichts.
 set -euo pipefail
 PDF="${1:?PDF angeben}"; DPI="${2:-250}"; Q=80; SMALL=1240   # pages/ = Blätteransicht (SMALL px breit), large/ = Zoom
 COVERS="${COVERS:-auto}"
+TITLE="${TITLE:-}"; H1="${H1:-}"
 cd "$(dirname "$0")"
 OUT=output
 rm -rf "$OUT" && mkdir -p "$OUT/pages" "$OUT/large"
@@ -77,9 +81,10 @@ done
 { echo -n "window.PAGES=["; printf '"pages/%s",' "${list[@]}" | sed 's/,$//'; echo "];"; } > "$OUT/pages.js"
 echo "window.BLANK=[$(IFS=,; echo "${blanks[*]:-}")];" >> "$OUT/pages.js"
 
-# Text der Seiten für Suchmaschinen in index.html einsetzen (zwischen den SEO-Markierungen)
+# Text der Seiten für Suchmaschinen in index.html einsetzen (zwischen den SEO-Markierungen),
+# optional Titel/Überschrift überschreiben (TITLE/H1 env vars)
 python3 - "$TMP" <<'PY'
-import sys, re, html, pathlib
+import sys, os, re, html, pathlib
 tmp = pathlib.Path(sys.argv[1]); idx = pathlib.Path("index.html")
 parts = []
 for line in (tmp / "map.txt").read_text().splitlines():
@@ -99,8 +104,19 @@ if "<!-- SEO-START -->" not in s:
     print("Hinweis: SEO-Markierungen fehlen in index.html, Text wurde nicht eingesetzt.")
 else:
     s = re.sub(r"<!-- SEO-START -->.*?<!-- SEO-END -->", lambda m: block, s, flags=re.S)
-    idx.write_text(s, encoding="utf-8")
     print(f"{len(parts)} Seiten mit Text für Suchmaschinen eingesetzt")
+
+title = os.environ.get("TITLE", "").strip()
+if title:
+    s = re.sub(r"<title>.*?</title>", lambda m: f"<title>{html.escape(title)}</title>", s, count=1)
+    print(f"Titel gesetzt: {title}")
+
+h1 = os.environ.get("H1", "").strip()
+if h1:
+    s = re.sub(r"<h1>.*?</h1>", lambda m: f"<h1>{html.escape(h1)}</h1>", s, count=1)
+    print(f"H1 gesetzt: {h1}")
+
+idx.write_text(s, encoding="utf-8")
 PY
 
 # index.html und assets/ sind statisch (kein PDF-Inhalt) – ins Output kopieren,
