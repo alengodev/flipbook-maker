@@ -40,6 +40,8 @@ From inside this folder:
 ./build.sh /path/to/your-catalog.pdf
 ```
 
+Any option you don't pass (PDF file, zoom dpi, cover pages, download-PDF resolution/quality, title/heading — see below) gets asked for interactively, with a sensible suggestion you can just accept by pressing Enter. Running `./build.sh` with no arguments at all asks for everything, including the PDF file (it suggests the newest `*.pdf` in this folder). In a non-interactive context (e.g. a script or CI run), every missing option silently falls back to its suggested default.
+
 For a 25-page PDF this takes about a minute. At the end you'll see the number of pages generated and the resulting folder sizes.
 
 What the script does:
