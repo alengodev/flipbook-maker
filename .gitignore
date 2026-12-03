@@ -8,3 +8,8 @@ Thumbs.db
 /large/
 /pages.js
 /katalog.pdf
+
+# Quell-PDFs, die man hier zum Testen ablegt, bleiben lokal: dieses Tool-Repo
+# ist generisch und soll keine konkreten Kataloge (inkl. ggf. personenbezogener
+# Daten darin) enthalten.
+*.pdf

@@ -23,8 +23,12 @@ rm -rf pages large && mkdir pages large
 # PDF_DPI=0 kopiert das Original unverändert. Ohne Ghostscript (gs) wird ebenfalls kopiert.
 PDF_DPI="${PDF_DPI:-110}"; PDF_JPEGQ="${PDF_JPEGQ:-75}"
 if [ "$PDF_DPI" != "0" ] && command -v gs >/dev/null; then
+  # Hinweis: bewusst OHNE -dColorConversionStrategy=/LeaveColorUnchanged – in Kombination mit
+  # eingebetteten ICC-Bildprofilen bricht Ghostscript 10.x das Downsampling sonst ab
+  # ("Failed to initialise downsample filter, downsampling aborted"). Ohne diese Option
+  # übernimmt das /ebook-Preset die Farbkonvertierung; Farben bleiben sichtbar identisch.
   gs -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite -dCompatibilityLevel=1.5 -dPDFSETTINGS=/ebook \
-     -dColorConversionStrategy=/LeaveColorUnchanged -dDetectDuplicateImages=true \
+     -dDetectDuplicateImages=true \
      -dDownsampleColorImages=true -dColorImageResolution="$PDF_DPI" -dColorImageDownsampleThreshold=1.0 \
      -dDownsampleGrayImages=true -dGrayImageResolution="$PDF_DPI" -dJPEGQ="$PDF_JPEGQ" \
      -sOutputFile=katalog.pdf "$PDF"
