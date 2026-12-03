@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Erzeugt aus einem PDF die Seitenbilder (pages/, large/), pages.js, katalog.pdf (Download) und den Suchmaschinen-Text in index.html.
+# Erzeugt aus einem PDF das komplette, deploybare Flipbook im Ordner output/
+# (pages/, large/, pages.js, katalog.pdf, index.html, assets/) und aktualisiert
+# dabei auch den Suchmaschinen-Text in der versionierten index.html.
 # Aufruf: ./build.sh ../katalog.pdf [dpi der Zoom-Bilder]
 # Benötigt: poppler (pdftoppm, pdfinfo, pdftotext), imagemagick (magick), python3, ghostscript (gs, optional)
 #
@@ -13,11 +15,14 @@
 #   Manuell überschreiben:  COVERS="1 9" ./build.sh katalog.pdf
 #
 # Download-PDF: Bildauflösung mit PDF_DPI (Standard 110), Qualität mit PDF_JPEGQ (Standard 75).
+#
+# output/ enthält am Ende alles, was auf den Webserver muss – sonst nichts.
 set -euo pipefail
 PDF="${1:?PDF angeben}"; DPI="${2:-250}"; Q=80; SMALL=1240   # pages/ = Blätteransicht (SMALL px breit), large/ = Zoom
 COVERS="${COVERS:-auto}"
 cd "$(dirname "$0")"
-rm -rf pages large && mkdir pages large
+OUT=output
+rm -rf "$OUT" && mkdir -p "$OUT/pages" "$OUT/large"
 
 # Download-PDF (Link im Footer): Bilder auf PDF_DPI (Standard 110) verkleinern, Text und Vektorgrafiken bleiben scharf.
 # PDF_DPI=0 kopiert das Original unverändert. Ohne Ghostscript (gs) wird ebenfalls kopiert.
@@ -31,17 +36,17 @@ if [ "$PDF_DPI" != "0" ] && command -v gs >/dev/null; then
      -dDetectDuplicateImages=true \
      -dDownsampleColorImages=true -dColorImageResolution="$PDF_DPI" -dColorImageDownsampleThreshold=1.0 \
      -dDownsampleGrayImages=true -dGrayImageResolution="$PDF_DPI" -dJPEGQ="$PDF_JPEGQ" \
-     -sOutputFile=katalog.pdf "$PDF"
-  echo "katalog.pdf optimiert: $(du -h "$PDF" | cut -f1) -> $(du -h katalog.pdf | cut -f1)"
+     -sOutputFile="$OUT/katalog.pdf" "$PDF"
+  echo "katalog.pdf optimiert: $(du -h "$PDF" | cut -f1) -> $(du -h "$OUT/katalog.pdf" | cut -f1)"
 else
-  cp "$PDF" katalog.pdf
+  cp "$PDF" "$OUT/katalog.pdf"
   [ "$PDF_DPI" != "0" ] && echo "Hinweis: Ghostscript fehlt (brew install ghostscript), katalog.pdf wurde unverändert kopiert."
 fi
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 N=$(pdfinfo "$PDF" | awk '/^Pages:/{print $2}')
 idx=0; real=0; list=(); blanks=(); lastdim=""; prevwide=0
-add() { idx=$((idx+1)); real=$((real+1)); printf -v f "p%03d.webp" "$idx"; magick "$1" -quality $Q "large/$f"; magick "$1" -resize ${SMALL}x -quality $Q "pages/$f"; list+=("$f"); }
-blank() { blanks+=($idx); idx=$((idx+1)); printf -v f "p%03d.webp" "$idx"; magick -size "$1" xc:none -quality $Q "large/$f"; magick -size "$1" xc:none -resize ${SMALL}x -quality $Q "pages/$f"; list+=("$f"); }
+add() { idx=$((idx+1)); real=$((real+1)); printf -v f "p%03d.webp" "$idx"; magick "$1" -quality $Q "$OUT/large/$f"; magick "$1" -resize ${SMALL}x -quality $Q "$OUT/pages/$f"; list+=("$f"); }
+blank() { blanks+=($idx); idx=$((idx+1)); printf -v f "p%03d.webp" "$idx"; magick -size "$1" xc:none -quality $Q "$OUT/large/$f"; magick -size "$1" xc:none -resize ${SMALL}x -quality $Q "$OUT/pages/$f"; list+=("$f"); }
 is_cover() {   # $1 = PDF-Seitennummer
   if [ "$COVERS" = "auto" ]; then [ "$1" -eq 1 ] || [ "$prevwide" -eq 1 ]
   else for c in $COVERS; do [ "$c" = "$1" ] && return 0; done; return 1; fi
@@ -69,8 +74,8 @@ done
 # Gerade Seitenzahl sicherstellen, damit die letzte Doppelseite vollständig ist
 [ $((${#list[@]} % 2)) -eq 1 ] && blank "$lastdim"
 
-{ echo -n "window.PAGES=["; printf '"pages/%s",' "${list[@]}" | sed 's/,$//'; echo "];"; } > pages.js
-echo "window.BLANK=[$(IFS=,; echo "${blanks[*]:-}")];" >> pages.js
+{ echo -n "window.PAGES=["; printf '"pages/%s",' "${list[@]}" | sed 's/,$//'; echo "];"; } > "$OUT/pages.js"
+echo "window.BLANK=[$(IFS=,; echo "${blanks[*]:-}")];" >> "$OUT/pages.js"
 
 # Text der Seiten für Suchmaschinen in index.html einsetzen (zwischen den SEO-Markierungen)
 python3 - "$TMP" <<'PY'
@@ -97,4 +102,11 @@ else:
     idx.write_text(s, encoding="utf-8")
     print(f"{len(parts)} Seiten mit Text für Suchmaschinen eingesetzt")
 PY
-echo "$idx Seiten -> pages/ $(du -sh pages | cut -f1), large/ $(du -sh large | cut -f1)"
+
+# index.html und assets/ sind statisch (kein PDF-Inhalt) – ins Output kopieren,
+# damit der Ordner output/ alles für den Server Nötige enthält.
+cp index.html "$OUT/index.html"
+cp -r assets "$OUT/assets"
+
+echo "$idx Seiten -> $OUT/pages $(du -sh "$OUT/pages" | cut -f1), $OUT/large $(du -sh "$OUT/large" | cut -f1)"
+echo "Fertig: $OUT/ enthält das komplette Flipbook zum Hochladen."

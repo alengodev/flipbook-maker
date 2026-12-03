@@ -3,11 +3,9 @@
 Thumbs.db
 
 # Von build.sh generierte Ausgabe – aus dem Quell-PDF jederzeit neu erzeugbar
-# (siehe README.md), daher nicht versioniert.
-/pages/
-/large/
-/pages.js
-/katalog.pdf
+# (siehe README.md), daher nicht versioniert. Dieser Ordner enthält alles,
+# was auf den Webserver kopiert werden muss.
+/output/
 
 # Quell-PDFs, die man hier zum Testen ablegt, bleiben lokal: dieses Tool-Repo
 # ist generisch und soll keine konkreten Kataloge (inkl. ggf. personenbezogener
