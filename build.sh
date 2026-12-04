@@ -22,8 +22,11 @@
 #
 # Download-PDF: Bildauflösung mit PDF_DPI (Standard 110), Qualität mit PDF_JPEGQ (Standard 75).
 #
-# Titel/Überschrift überschreiben (sonst bleibt der bisherige Text in index.html stehen):
-#   TITLE="Katalog 2027" H1="Waibel workwear – Katalog 2027" ./build.sh katalog.pdf
+# Titel/Überschriften überschreiben (sonst bleibt der bisherige Text in index.html stehen):
+#   TITLE  = <title> im <head> (Browser-Tab, Google-Suchergebnis)
+#   H1     = <h1> im unsichtbaren SEO-Block (Suchmaschinen/Screenreader)
+#   HEADER = sichtbarer Titel neben dem Logo im Header
+#   HEADER="Katalog 2027" TITLE="Katalog 2027" H1="Waibel workwear – Katalog 2027" ./build.sh katalog.pdf
 #
 # output/ enthält am Ende alles, was auf den Webserver muss – sonst nichts.
 set -euo pipefail
@@ -59,9 +62,11 @@ PDF_JPEGQ="${PDF_JPEGQ:-}"; [ -z "$PDF_JPEGQ" ] && PDF_JPEGQ=$(ask "Download-PDF
 
 cur_title=$(sed -n 's:.*<title>\(.*\)</title>.*:\1:p' index.html | head -1)
 cur_h1=$(sed -n 's:.*<h1>\(.*\)</h1>.*:\1:p' index.html | head -1)
+cur_header=$(sed -n 's:.*<span class="title">\(.*\)</span>.*:\1:p' index.html | head -1)
 TITLE="${TITLE:-}"; [ -z "$TITLE" ] && TITLE=$(ask "Seitentitel <title>" "$cur_title")
 H1="${H1:-}"; [ -z "$H1" ] && H1=$(ask "Überschrift <h1> (SEO)" "$cur_h1")
-export TITLE H1   # müssen für den python3-Schritt unten als Env-Variablen sichtbar sein
+HEADER="${HEADER:-}"; [ -z "$HEADER" ] && HEADER=$(ask "Sichtbarer Titel im Header (neben dem Logo)" "$cur_header")
+export TITLE H1 HEADER   # müssen für den python3-Schritt unten als Env-Variablen sichtbar sein
 
 OUT=output
 rm -rf "$OUT" && mkdir -p "$OUT/pages" "$OUT/large"
@@ -152,6 +157,11 @@ h1 = os.environ.get("H1", "").strip()
 if h1:
     s = re.sub(r"<h1>.*?</h1>", lambda m: f"<h1>{html.escape(h1)}</h1>", s, count=1)
     print(f"H1 gesetzt: {h1}")
+
+header = os.environ.get("HEADER", "").strip()
+if header:
+    s = re.sub(r'<span class="title">.*?</span>', lambda m: f'<span class="title">{html.escape(header)}</span>', s, count=1)
+    print(f"Header-Titel gesetzt: {header}")
 
 idx.write_text(s, encoding="utf-8")
 PY
