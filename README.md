@@ -40,7 +40,7 @@ From inside this folder:
 ./build.sh /path/to/your-catalog.pdf
 ```
 
-Any option you don't pass (PDF file, zoom dpi, cover pages, download-PDF resolution/quality, title/heading — see below) gets asked for interactively, with a sensible suggestion you can just accept by pressing Enter. Running `./build.sh` with no arguments at all asks for everything, including the PDF file (it suggests the newest `*.pdf` in this folder). In a non-interactive context (e.g. a script or CI run), every missing option silently falls back to its suggested default.
+Any option you don't pass (PDF file, zoom dpi, cover pages, download-PDF resolution/quality, title/heading/header — see below) gets asked for interactively, with a sensible suggestion you can just accept by pressing Enter. Running `./build.sh` with no arguments at all asks for everything, including the PDF file (it suggests the newest `*.pdf` in this folder). In a non-interactive context (e.g. a script or CI run), every missing option silently falls back to its suggested default.
 
 For a 25-page PDF this takes about a minute. At the end you'll see the number of pages generated and the resulting folder sizes.
 
@@ -90,10 +90,16 @@ COVERS="1" ./build.sh catalog.pdf          # only PDF page 1 is a cover
 COVERS="1 13" ./build.sh catalog.pdf       # a second booklet starts on PDF page 13
 ```
 
-**Title and heading.** `build.sh` doesn't touch these by default — the `<title>` and the hidden `<h1>` in `index.html` just keep whatever text is already there. Override them per build with `TITLE`/`H1`:
+**Title and headings.** `build.sh` doesn't touch these by default — they just keep whatever text is already in `index.html`. Override them per build with `TITLE`/`H1`/`HEADER` (or just answer the matching interactive prompt):
+
+| Variable | What it sets |
+|---|---|
+| `TITLE` | `<title>` in the `<head>` — browser tab, Google search result title |
+| `H1` | `<h1>` in the hidden SEO block — search engines/screen readers |
+| `HEADER` | the visible title next to the logo in the page header |
 
 ```bash
-TITLE="Catalog 2027" H1="Acme Inc. – Catalog 2027" ./build.sh catalog.pdf
+TITLE="Catalog 2027" H1="Acme Inc. – Catalog 2027" HEADER="Catalog 2027" ./build.sh catalog.pdf
 ```
 
 ## Text for search engines
@@ -127,7 +133,7 @@ If Ghostscript isn't installed, the script copies the original file instead and 
 - **Logo:** replace `assets/logo.png` (header height 40 px, 32 px on mobile).
 - **Brand color:** change `--brand` near the top of `index.html`.
 - **PDF download:** the footer link (`#pdfLink` in `index.html`) points to `katalog.pdf` (next to `index.html` in `output/`). The filename visitors get when saving is set in the `download="..."` attribute and can be changed there. To remove the link entirely, delete the `<a id="pdfLink" …>` block.
-- **Header title:** change the header text in `index.html`, or set `<title>`/`<h1>` per build with `TITLE`/`H1` (see above).
+- **Header title:** set per build with `HEADER` (see above), or change the header text directly in `index.html`.
 - **Deep link to a page:** `index.html#20` opens page 20.
 
 ## Controls
